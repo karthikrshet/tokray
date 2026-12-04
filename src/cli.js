@@ -13,6 +13,7 @@ import { renderJson } from './report/json.js';
 import { AGENT_LABEL, shortDate } from './report/shared.js';
 import { renderCard, shareText } from './wrapped/card.js';
 import { planFixes, applyDenyRules } from './fix/index.js';
+import { rulesBlock } from './fix/rules.js';
 import { measureTree, measureRef, compare, verdict, renderCiMarkdown } from './ci/context-budget.js';
 import { DETECTORS } from './detectors/index.js';
 
@@ -26,7 +27,7 @@ ${c.bold('Usage')}
 ${c.bold('Commands')}
   scan           Find wasted tokens and how to fix them (default)
   wrapped        Make a shareable SVG card of your stats
-  fix            Show fixes; --apply writes the safe ones
+  fix            Show fixes and a paste-ready rules block; --apply writes the safe ones
   sessions       List your most expensive sessions
   ci             Fail a PR that bloats always-loaded agent instructions
   detectors      List what tokray looks for
@@ -143,6 +144,11 @@ function fix(args) {
       console.log(`  ${c.bold(String(i + 1) + '.')} ${m.fix}`);
       console.log(`     ${c.dim(`${m.count} finding(s), ${money.fmt(m.usd)} · e.g. ${truncate(m.title, 70)}`)}`);
     });
+  }
+  const block = rulesBlock(report.findings);
+  if (block) {
+    console.log(`\n${c.bold('Paste into CLAUDE.md / AGENTS.md')} ${c.dim('· only rules for problems found, ~100 tokens')}`);
+    console.log(block.replace(/^/gm, '  '));
   }
   console.log('');
   return 0;
