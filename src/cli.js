@@ -53,6 +53,7 @@ ${c.bold('ci options')}
   --budget <n>         Absolute cap on always-loaded tokens
 
 Everything runs locally. Transcripts never leave your machine.
+Built with Saarthi · https://github.com/karthikrshet/saarthi
 `;
 
 export async function main(argv) {

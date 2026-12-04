@@ -46,3 +46,13 @@ See [docs/detectors.md](docs/detectors.md#writing-a-new-detector).
 
 - Conventional commits: `feat(detectors): …`, `fix(parser): …`, `docs: …`.
 - Keep PRs focused. Run `npm run check` before pushing.
+
+## Releasing
+
+1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
+2. Write the release description in `docs/releases/vX.Y.Z.md` (the first line is the title).
+3. Merge to `main`. The Release workflow creates the `vX.Y.Z` tag and GitHub release, and publishes to
+   npm when the `NPM_TOKEN` secret is set.
+
+Dependabot PRs that touch React or react-icons need `npm run build:ui` committed on the branch, or the
+"UI bundle is up to date" check fails.

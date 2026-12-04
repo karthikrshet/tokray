@@ -38,6 +38,7 @@ test('dashboard is one offline html file with the report embedded', () => {
   assert.equal(data.report.currency.code, 'inr');
   assert.equal(data.report.currency.symbol, '₹');
   assert.equal(data.report.findings.length, report.findings.length);
+  assert.match(html, /Built with Saarthi/);
 });
 
 test('project names with html cannot inject markup', () => {
