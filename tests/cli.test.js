@@ -108,3 +108,8 @@ test('ci passes on an unchanged repo and fails on growth', () => {
   assert.equal(r.code, 1);
   assert.match(r.out, /❌/);
 });
+
+test('fix prints a paste-ready rules block', () => {
+  const r = run(['fix', ...dirs()]);
+  assert.match(r.out, /Token hygiene \(from tokray\)/);
+});
