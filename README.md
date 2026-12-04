@@ -9,6 +9,8 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Privacy](https://img.shields.io/badge/data-stays%20local-22d3ee)
+[![CodeQL](https://github.com/karthikrshet/tokray/actions/workflows/codeql.yml/badge.svg)](https://github.com/karthikrshet/tokray/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/karthikrshet/tokray/badge)](https://scorecard.dev/viewer/?uri=github.com/karthikrshet/tokray)
 [![Built with Saarthi](https://img.shields.io/badge/built%20with-Saarthi-f97316)](https://github.com/karthikrshet/saarthi)
 
 ```bash
@@ -201,6 +203,20 @@ npx tokray ci --base origin/main --max-increase 10%
 - Nothing is uploaded, logged or cached. The wrapped card contains totals only: no prompts,
   code, file contents or paths.
 - Zero dependencies, so there is no supply chain to trust beyond Node itself.
+
+### Don't trust us, check it
+
+These guarantees are enforced by tests that run on every commit ([tests/trust.test.js](tests/trust.test.js)):
+
+- **No network, proven.** Every command runs with Node's networking disabled (`http`, `https`, `net`,
+  `tls`, `dns`, `fetch`, WebSocket). Any attempt to connect fails the build.
+- **No runtime dependencies, proven.** The build fails if `package.json` gains a dependency or any
+  shipped file imports something other than a `node:` built-in or a local file.
+- **Signed releases.** npm packages are published from GitHub Actions with
+  [provenance](https://docs.npmjs.com/generating-provenance-statements), linking each version to the
+  exact commit and workflow that built it. Check with `npm audit signatures`.
+- **Scanned.** CodeQL on every PR and an OpenSSF Scorecard for the repository's security practices.
+- **Small enough to read.** The whole CLI is ~2,000 lines of plain JavaScript in `src/`.
 
 More in [docs/privacy.md](docs/privacy.md).
 
