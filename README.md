@@ -17,7 +17,7 @@ npx tokray
 One command. No signup, no API key, no proxy. It reads the session logs your agents already keep
 on your machine and tells you what you wasted.
 
-<img src="assets/wrapped-example.png" width="720" alt="tokray wrapped card: 80% of my AI agent spend was waste, grade F, biggest leak prompt-cache misses" />
+<img src="assets/wrapped-example.png" width="720" alt="tokray wrapped card in white and orange: 80% of my AI agent spend was waste, grade F, biggest leak prompt-cache misses" />
 
 </div>
 
@@ -39,6 +39,7 @@ dashboards tell you **how much** you spent. tokray tells you **why**, and what t
 ```bash
 npx tokray                 # last 30 days, every supported agent
 npx tokray --since 7d      # just this week
+npx tokray dashboard       # clean offline HTML report → tokray-dashboard.html
 npx tokray fix             # what to change (add --apply for the safe automatic fixes)
 npx tokray wrapped         # shareable card → tokray-wrapped.svg
 ```
@@ -78,6 +79,19 @@ Top fixes (3 of 9)
       Fix: This is a generated/vendored file. Block it: tokray fix --apply adds a Read deny rule …
 ```
 
+## Dashboard
+
+`tokray dashboard` writes one self-contained HTML file: white and orange, built with React and
+[react-icons](https://react-icons.github.io/react-icons/), and it works offline. Filter findings by
+severity, search them, click a leak to focus on it, expand the evidence, print it, or copy your
+share text. The file carries a strict Content-Security-Policy and loads nothing from the network,
+so you can email it or attach it to an issue.
+
+<img src="assets/dashboard.png" width="860" alt="tokray dashboard: wasted $1.88 (80%), grade F, KPI cards for spend, cache hit, tokens and tool calls, a where-it-leaked bar list, model and project breakdowns, and filterable top fixes" />
+
+React is only a build-time dependency: the UI is pre-bundled into the package, so `npx tokray`
+still installs **zero** runtime dependencies.
+
 ## What it finds
 
 | Detector | What it catches | How waste is counted |
@@ -108,6 +122,7 @@ Details and formulas: [docs/detectors.md](docs/detectors.md).
 | Command | What it does |
 |---|---|
 | `tokray` / `tokray scan` | The full X-ray: spend, waste, grade, where it leaked, top fixes |
+| `tokray dashboard` | Offline HTML dashboard (`--out report.html`) |
 | `tokray fix` | A fix plan: automatic changes, a checklist, and a paste-ready rules block. Add `--apply` to write the automatic ones |
 | `tokray wrapped` | A 1200×630 SVG card plus share text. `--out card.svg`, `--handle @you` |
 | `tokray sessions` | Your most expensive sessions |
@@ -244,8 +259,9 @@ comes with a test: see [CONTRIBUTING.md](CONTRIBUTING.md). Adding a detector is 
 `src/detectors/` plus a test.
 
 ```bash
-npm test        # node:test, no install needed
-npm run demo    # see the reports on sample transcripts
+npm test          # node:test, no install needed
+npm run demo      # see the reports on sample transcripts
+npm install && npm run build:ui   # only if you change the dashboard in web/
 ```
 
 ## License
