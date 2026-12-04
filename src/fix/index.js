@@ -4,15 +4,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readText, exists } from '../lib/fsutil.js';
-import { shortPath } from '../detectors/util.js';
+import { shortPath, slash } from '../detectors/util.js';
 
 const GENERATED_DIR = /(^|\/)(node_modules|dist|build|out|\.next|\.nuxt|coverage|vendor|target|__pycache__|\.venv)(\/|$)/;
 
 /** Claude Code deny rule for one generated path, relative to the project root. */
 export function denyRuleFor(target, cwd) {
-  if (!cwd || !String(target).startsWith(cwd)) return null;
+  if (!cwd) return null;
   const rel = shortPath(target, cwd);
-  if (!rel || rel.startsWith('..')) return null;
+  if (!rel || rel === slash(target)) return null; // not inside the project
   const m = GENERATED_DIR.exec(rel);
   if (m) {
     const dir = rel.slice(0, m.index + m[0].length).replace(/\/$/, '');
