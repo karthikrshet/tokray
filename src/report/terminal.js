@@ -19,7 +19,7 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
   const totalTokens = t.input + t.output + t.cacheWrite + t.cacheRead;
   const g = report.waste;
   out.push(`  ${c.dim('Spent    ')}  ${c.bold(money.fmt(t.usd))}  ${c.dim(`${t.calls} calls · ${tokens(totalTokens)} tokens`)}`);
-  out.push(`  ${c.dim('Wasted   ')}  ${c.bold(money.fmt(g.usd))}  ${bar(g.pct, 20)} ${c.bold(percent(g.pct))}  ${GRADE_COLOR[g.grade](`Grade ${g.grade} · ${g.label}`)}`);
+  out.push(`  ${c.dim('Wasted   ')}  ${c.bold(money.fmt(g.usd))}  ${c.orange(bar(g.pct, 20))} ${c.bold(percent(g.pct))}  ${GRADE_COLOR[g.grade](`Grade ${g.grade} · ${g.label}`)}`);
   out.push(`  ${c.dim('Cache hit')}  ${percent(t.cacheHitRate)}`);
   out.push('');
   const sv = report.savings;
@@ -59,7 +59,7 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
 
   if (report.trend && report.trend.length > 1) {
     out.push(c.bold('Weekly trend'));
-    out.push(indent(table(report.trend.slice(-8).map((w) => [`wk of ${shortDate(w.week)}`, money.fmt(w.usd), `${bar(w.pct, 12)} ${percent(w.pct)} waste`, `grade ${w.grade}`]))));
+    out.push(indent(table(report.trend.slice(-8).map((w) => [`wk of ${shortDate(w.week)}`, money.fmt(w.usd), `${c.orange(bar(w.pct, 12))} ${percent(w.pct)} waste`, `grade ${w.grade}`]))));
     out.push('');
   }
   if (report.byModel.length > 1 || verbose) {

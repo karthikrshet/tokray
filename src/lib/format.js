@@ -16,6 +16,7 @@ export const c = {
   blue: wrap('34'),
   magenta: wrap('35'),
   cyan: wrap('36'),
+  orange: wrap('38;5;208'),
 };
 
 const ANSI = /\x1b\[[0-9;]*m/g;
