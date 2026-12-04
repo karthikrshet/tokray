@@ -204,3 +204,50 @@ TOKRAY_PRICES=prices.json npx tokray
 Tool-result sizes are estimated at ~4 characters per token. Claude Code writes one log line per
 content block and repeats the usage on each, so tokray dedupes by message id; summing raw lines
 over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-it-works.md).
+
+## Supported agents
+
+| Agent | Transcripts | Status |
+|---|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` | ✅ full (cache doctor, deny-rule fixes) |
+| OpenAI Codex CLI | `~/.codex/sessions/**/rollout-*.jsonl` | ✅ usage, reads, loops, instruction files |
+| Gemini CLI, OpenCode, Cursor | | 🛠 planned, PRs welcome |
+
+## FAQ
+
+**Will this slow down my agent?** No. tokray never runs during a session. It only reads logs afterwards.
+
+**Is 80% waste realistic?** The demo data is deliberately wasteful so every detector fires. Real
+projects usually land between 10% and 35%. Post your grade.
+
+**Why does a big file read cost so much more than its size?** Everything that enters the context is
+re-sent on every following call until the conversation is compacted. A 40k-token file read early in a
+50-call session is paid for 50 times (mostly at the cheaper cache-read price).
+
+**Does it work with a Claude or ChatGPT subscription?** Yes. You may not pay per token, but waste still
+burns through your usage limits and makes sessions slower. The dollar figures show the relative size.
+
+**Pairs well with** [Saarthi](https://github.com/karthikrshet/saarthi), the agent harness: Saarthi
+keeps sessions disciplined, tokray shows what they cost.
+
+## Roadmap
+
+- [ ] More agents: Gemini CLI, OpenCode, Cursor
+- [ ] `tokray watch`: live warnings while a session is running
+- [ ] Team memory: turn "you explained this in 14 sessions" into a saved note
+- [ ] Opt-in anonymous benchmark: which agent setups are most token-efficient
+
+## Contributing
+
+Issues and PRs are welcome. The project has zero runtime dependencies and every behaviour change
+comes with a test: see [CONTRIBUTING.md](CONTRIBUTING.md). Adding a detector is one file in
+`src/detectors/` plus a test.
+
+```bash
+npm test        # node:test, no install needed
+npm run demo    # see the reports on sample transcripts
+```
+
+## License
+
+[MIT](LICENSE) © Karthik Rajesh Shet
