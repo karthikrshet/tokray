@@ -77,3 +77,28 @@ Top fixes (3 of 9)
       ↳ call #2, carried by 7 later call(s)
       Fix: This is a generated/vendored file. Block it: tokray fix --apply adds a Read deny rule …
 ```
+
+## What it finds
+
+| Detector | What it catches | How waste is counted |
+|---|---|---|
+| **Prompt-cache misses** (cache doctor) | Calls that re-wrote the whole context instead of reading it from cache, with the reason: idle gap past the cache TTL, instructions edited mid-session, model switched, or prompt prefix changed | Re-written tokens × (cache-write price − cache-read price) |
+| **Oversized tool outputs** | One tool result above 8k tokens: whole-file reads, noisy test logs, huge MCP responses, generated files | Tokens above a 2k "well-scoped" result, re-sent on every later call until compaction |
+| **Repeated file reads** | The same file read again with no edit in between (shell `cat`/`sed -n` reads count too) | Each duplicate copy × the calls that carried it |
+| **Retry loops and error streaks** | The same tool call with identical input 3+ times, or 3+ failing calls in a row | Repeated results, plus the calls spent on failing attempts |
+| **Bloated instruction files** | `CLAUDE.md` / `AGENTS.md` (project + user) above ~2.5k tokens, loaded on every call | Tokens over budget × every call in that project |
+| **Premium model on simple tasks** | Short, tool-light sessions on Opus-class models | Difference vs. a cheaper model for the same tokens |
+
+Detectors run in a fixed order and **claim** the tool calls they explain, so the same tokens are
+never counted twice. Total waste is capped at 90% of spend. Run `tokray detectors` for the list.
+Details and formulas: [docs/detectors.md](docs/detectors.md).
+
+### Grades
+
+| Grade | Waste | |
+|---|---|---|
+| **A** | under 10% | Lean |
+| **B** | 10–20% | Tidy |
+| **C** | 20–30% | Leaky |
+| **D** | 30–45% | Wasteful |
+| **F** | 45%+ | On fire |
