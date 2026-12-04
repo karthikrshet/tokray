@@ -149,3 +149,58 @@ Only safe, reversible changes are automated: `--apply` adds `permissions.deny` r
 generated and vendored files (lockfiles, `node_modules`, `dist`, …) to `.claude/settings.json`,
 keeps everything already in that file, writes a `.tokray-bak` backup first, and never touches a
 file it cannot parse.
+
+## Keep your agent context lean in CI
+
+Every token in `CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, `.claude/rules`, `GEMINI.md` or
+`.github/copilot-instructions.md` is paid on **every call, by every developer**. `tokray ci`
+compares those files with the base branch and fails when they grow too much.
+
+```yaml
+# .github/workflows/agent-context.yml
+name: Agent context budget
+on: pull_request
+jobs:
+  tokray:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: karthikrshet/tokray@main
+        with:
+          max-increase: '10%'   # or a token count, e.g. '500'
+          budget: '4000'        # optional hard cap
+```
+
+The job summary shows a per-file table and what the change costs per developer per month. Locally:
+
+```bash
+npx tokray ci --base origin/main --max-increase 10%
+```
+
+## Privacy
+
+- tokray reads files that are already on your disk and makes **no network requests**.
+- Nothing is uploaded, logged or cached. The wrapped card contains totals only: no prompts,
+  code, file contents or paths.
+- Zero dependencies, so there is no supply chain to trust beyond Node itself.
+
+More in [docs/privacy.md](docs/privacy.md).
+
+## How costs are estimated
+
+Costs use public list prices per million tokens for input, output, cache writes and cache reads,
+matched by model family (Opus, Sonnet, Haiku, GPT-5, Gemini, …). They are **estimates for finding
+waste**, not a bill: subscriptions, discounts and batch pricing are not modelled.
+
+Override any price with a JSON file:
+
+```bash
+echo '{"opus": [5, 25, 6.25, 0.5]}' > prices.json
+TOKRAY_PRICES=prices.json npx tokray
+```
+
+Tool-result sizes are estimated at ~4 characters per token. Claude Code writes one log line per
+content block and repeats the usage on each, so tokray dedupes by message id; summing raw lines
+over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-it-works.md).
