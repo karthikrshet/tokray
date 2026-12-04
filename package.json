@@ -1,0 +1,46 @@
+{
+  "name": "tokray",
+  "version": "0.1.0",
+  "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code and Codex sessions, explains prompt-cache misses, and fixes them. Local, zero-dependency.",
+  "type": "module",
+  "bin": {
+    "tokray": "bin/tokray.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node scripts/check-syntax.js && npm test",
+    "demo": "node bin/tokray.js --claude-dir tests/fixtures/claude --codex-dir tests/fixtures/codex --since all"
+  },
+  "keywords": [
+    "tokens",
+    "llm",
+    "cost",
+    "claude-code",
+    "codex",
+    "prompt-caching",
+    "ai-agents",
+    "developer-tools",
+    "cli"
+  ],
+  "author": "Karthik Rajesh Shet <https://karthikshet.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karthikrshet/tokray.git"
+  },
+  "homepage": "https://github.com/karthikrshet/tokray#readme",
+  "bugs": {
+    "url": "https://github.com/karthikrshet/tokray/issues"
+  }
+}
