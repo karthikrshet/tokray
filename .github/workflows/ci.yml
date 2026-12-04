@@ -23,10 +23,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node scripts/check-syntax.js
-      - run: node --test "tests/**/*.test.js"
-        if: matrix.node != 18
-      - run: node --test tests/
-        if: matrix.node == 18
+      - run: node scripts/run-tests.js
       - run: node scripts/demo.js
 
   context-budget:
