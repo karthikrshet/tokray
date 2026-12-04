@@ -15,4 +15,5 @@ All notable changes to this project are documented here. The format follows
 - `tokray fix`: fix plan, paste-ready rules block, and `--apply` for Claude Code deny rules with backups.
 - `tokray ci` and a GitHub Action that fail PRs which bloat always-loaded agent instructions.
 - `tokray sessions` and `tokray detectors`.
+- Built with [Saarthi](https://github.com/karthikrshet/saarthi); see ACKNOWLEDGMENTS.md.
 - JSON (versioned schema) and markdown output, local currency display, price overrides via `TOKRAY_PRICES`.
