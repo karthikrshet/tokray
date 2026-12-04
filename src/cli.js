@@ -12,6 +12,7 @@ import { renderMarkdown } from './report/markdown.js';
 import { renderJson } from './report/json.js';
 import { AGENT_LABEL, shortDate } from './report/shared.js';
 import { renderCard, shareText } from './wrapped/card.js';
+import { renderDashboard } from './dashboard/html.js';
 import { planFixes, applyDenyRules } from './fix/index.js';
 import { rulesBlock } from './fix/rules.js';
 import { measureTree, measureRef, compare, verdict, renderCiMarkdown } from './ci/context-budget.js';
@@ -26,6 +27,7 @@ ${c.bold('Usage')}
 
 ${c.bold('Commands')}
   scan           Find wasted tokens and how to fix them (default)
+  dashboard      Open-anywhere HTML dashboard (white + orange, works offline)
   wrapped        Make a shareable SVG card of your stats
   fix            Show fixes and a paste-ready rules block; --apply writes the safe ones
   sessions       List your most expensive sessions
@@ -58,7 +60,7 @@ export async function main(argv) {
   if (args.version) return console.log(PKG.version);
   const cmd = args._[0] || 'scan';
   if (args.help || cmd === 'help') return console.log(HELP);
-  const commands = { scan, wrapped, fix, sessions, ci, detectors };
+  const commands = { scan, dashboard, wrapped, fix, sessions, ci, detectors };
   const run = commands[cmd];
   if (!run) {
     log.err(`Unknown command "${cmd}".`);
@@ -98,6 +100,16 @@ function scan(args) {
     writeFile(args.out, text);
     log.ok(`Report written to ${args.out}`);
   } else console.log(text);
+  return 0;
+}
+
+function dashboard(args) {
+  const { money, report } = load(args);
+  const out = typeof args.out === 'string' ? args.out : 'tokray-dashboard.html';
+  writeFile(out, renderDashboard(report, { money, shareText: shareText(report, { money }), version: PKG.version }));
+  log.ok(`Dashboard saved to ${c.bold(out)}`);
+  console.log(c.dim(`  Open it in any browser: ${path.resolve(out)}`));
+  console.log(c.dim('  It is a single offline file. Nothing is uploaded.'));
   return 0;
 }
 

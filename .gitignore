@@ -5,3 +5,4 @@ coverage/
 tokray-wrapped.svg
 tokray-report.*
 *.tgz
+tokray-dashboard.html
