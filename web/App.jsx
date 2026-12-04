@@ -5,12 +5,19 @@ import { Summary } from './components/Summary.jsx';
 import { Leaks } from './components/Leaks.jsx';
 import { Findings } from './components/Findings.jsx';
 import { ModelBreakdown, ProjectBreakdown, Sessions } from './components/Breakdown.jsx';
+import { Trend } from './components/Trend.jsx';
+import { Savings } from './components/Savings.jsx';
 import { makeMoney } from './lib/format.js';
 
 export function App({ data }) {
   const { report, shareText, version } = data;
   const money = makeMoney(report.currency);
   const [detector, setDetector] = useState(null);
+  const [session, setSession] = useState(null);
+  const pickSession = (id) => {
+    setSession(id);
+    if (id) document.getElementById('findings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   if (!report.totals.calls) {
     return (
@@ -26,7 +33,9 @@ export function App({ data }) {
   return (
     <main className="page">
       <Header report={report} shareText={shareText} />
+      <Savings savings={report.savings} money={money} />
       <Summary report={report} money={money} />
+      <Trend trend={report.trend} money={money} />
       <div className="grid-2">
         <Leaks report={report} money={money} onPick={setDetector} active={detector} />
         <div className="stack">
@@ -34,8 +43,8 @@ export function App({ data }) {
           <ProjectBreakdown report={report} money={money} />
         </div>
       </div>
-      <Findings findings={report.findings} money={money} detector={detector} />
-      <Sessions report={report} money={money} />
+      <Findings findings={report.findings} money={money} detector={detector} session={session} onClearSession={() => setSession(null)} />
+      <Sessions report={report} money={money} onPick={pickSession} active={session} />
       <footer className="footer">
         <span>
           <LuShieldCheck size={16} aria-hidden="true" /> Generated locally by tokray {version}. Nothing left your machine.

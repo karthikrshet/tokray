@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { LuSearch, LuWrench, LuChevronDown, LuFolder, LuBot, LuSparkles } from 'react-icons/lu';
+import { LuSearch, LuWrench, LuChevronDown, LuFolder, LuBot, LuSparkles, LuX } from 'react-icons/lu';
 import { DetectorIcon } from './Icons.jsx';
 import { agentLabel } from '../lib/format.js';
 
 const SEVERITIES = ['all', 'high', 'medium', 'low'];
 
-export function Findings({ findings, money, detector }) {
+export function Findings({ findings, money, detector, session, onClearSession }) {
   const [severity, setSeverity] = useState('all');
   const [query, setQuery] = useState('');
   const shown = useMemo(() => {
@@ -14,18 +14,29 @@ export function Findings({ findings, money, detector }) {
       (f) =>
         (severity === 'all' || f.severity === severity) &&
         (!detector || f.detector === detector) &&
+        (!session || f.session.id === session) &&
         (!q || `${f.title} ${f.fix} ${f.session.project}`.toLowerCase().includes(q)),
     );
-  }, [findings, severity, query, detector]);
+  }, [findings, severity, query, detector, session]);
 
   return (
-    <section className="card">
+    <section className="card" id="findings">
       <div className="section-head">
         <h2>Top fixes</h2>
         <span className="muted small">
           {shown.length} of {findings.length}
         </span>
       </div>
+      {session && (
+        <p className="chip-row">
+          <span className="chip">
+            Session <span className="mono">{session}</span>
+            <button type="button" onClick={onClearSession} aria-label="Clear session filter">
+              <LuX size={14} aria-hidden="true" />
+            </button>
+          </span>
+        </p>
+      )}
       <div className="toolbar">
         <div className="segmented" role="group" aria-label="Filter by severity">
           {SEVERITIES.map((s) => (
