@@ -9,6 +9,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Privacy](https://img.shields.io/badge/data-stays%20local-22d3ee)
+[![Built with Saarthi](https://img.shields.io/badge/built%20with-Saarthi-f97316)](https://github.com/karthikrshet/saarthi)
 
 ```bash
 npx tokray
@@ -242,8 +243,8 @@ re-sent on every following call until the conversation is compacted. A 40k-token
 **Does it work with a Claude or ChatGPT subscription?** Yes. You may not pay per token, but waste still
 burns through your usage limits and makes sessions slower. The dollar figures show the relative size.
 
-**Pairs well with** [Saarthi](https://github.com/karthikrshet/saarthi), the agent harness: Saarthi
-keeps sessions disciplined, tokray shows what they cost.
+**How does it relate to Saarthi?** tokray was built with [Saarthi](https://github.com/karthikrshet/saarthi)
+and grew out of its `saarthi cost` command. Saarthi keeps sessions disciplined; tokray shows what they cost.
 
 ## Roadmap
 
@@ -264,6 +265,13 @@ npm run demo      # see the reports on sample transcripts
 npm install && npm run build:ui   # only if you change the dashboard in web/
 ```
 
+## Built with Saarthi
+
+tokray was built with **[Saarthi](https://github.com/karthikrshet/saarthi)**, the agent harness by the same
+author. It started as Saarthi's `saarthi cost` command, reuses its approach to reading transcripts,
+and follows its zero-dependency conventions. Full credits, contributors and third-party notices are in
+[ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md).
+
 ## License
 
-[MIT](LICENSE) © Karthik Rajesh Shet
+[MIT](LICENSE) © 2026 Karthik Rajesh Shet. Built with [Saarthi](https://github.com/karthikrshet/saarthi).
