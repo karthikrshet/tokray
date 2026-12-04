@@ -41,7 +41,7 @@ ${c.bold('Commands')}
 
 ${c.bold('Options')}
   --since <t>        Time window: 7d, 12h, 2w, 3m, all, or 2026-11-01 (default 30d)
-  --agent <a>        claude | codex (default: both)
+  --agent <a>        claude | codex | gemini | opencode (default: all)
   --project <p>      Only sessions whose folder matches
   --currency <c>     usd, inr, eur, gbp, jpy, … (default usd)
   --rate <n>         Exchange rate per USD (exact instead of built-in ≈)
@@ -51,6 +51,8 @@ ${c.bold('Options')}
   --verbose          Show every finding with full evidence
   --claude-dir <d>   Claude Code transcripts (default ~/.claude/projects)
   --codex-dir <d>    Codex transcripts (default ~/.codex/sessions)
+  --gemini-dir <d>   Gemini CLI sessions (default ~/.gemini/tmp) [beta]
+  --opencode-dir <d> OpenCode data folder (default ~/.local/share/opencode) [beta]
 
 ${c.bold('ci options')}
   --base <ref>         Git ref to compare with (default origin/main)
@@ -78,7 +80,7 @@ export async function main(argv) {
 
 function load(args) {
   const since = parseSince(args.since);
-  const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir });
+  const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir, geminiDir: args.geminiDir, opencodeDir: args.opencodeDir });
   const money = makeMoney({ currency: args.currency, rate: args.rate });
   const report = analyze(sessions);
   report.trend = weeklyTrend(sessions);
@@ -88,7 +90,7 @@ function load(args) {
 
 function explainEmpty(scanned) {
   log.warn('No agent sessions found.');
-  for (const s of scanned) console.log(`  ${s.found ? c.green('✔') : c.dim('–')} ${s.label}: ${s.dir} ${c.dim(s.found ? `(${s.files} file(s) in range)` : '(not found)')}`);
+  for (const s of scanned) console.log(`  ${s.found ? c.green('✔') : c.dim('–')} ${s.label}${s.beta ? ' (beta)' : ''}: ${s.dir} ${c.dim(s.found ? `(${s.files} item(s) in range)` : '(not found)')}`);
   console.log(c.dim('  Try --since all, or point at a folder with --claude-dir / --codex-dir.'));
 }
 

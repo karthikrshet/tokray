@@ -13,5 +13,5 @@ process.env.TOKRAY_HOME = root; // don't read your real ~/.claude/CLAUDE.md
 const fx = buildFixtures(root, { history: true });
 addMark({ note: 'tokray fix --apply', at: fx.markAt });
 const extra = process.argv.slice(2);
-const code = await main([...(extra.length ? extra : ['scan']), '--claude-dir', fx.claudeDir, '--codex-dir', fx.codexDir, '--since', 'all']);
+const code = await main([...(extra.length ? extra : ['scan']), '--claude-dir', fx.claudeDir, '--codex-dir', fx.codexDir, '--gemini-dir', fx.geminiDir, '--opencode-dir', fx.opencodeDir, '--since', 'all']);
 process.exitCode = code || 0;
