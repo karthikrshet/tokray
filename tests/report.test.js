@@ -62,7 +62,8 @@ test('wrapped card is valid-looking SVG with escaped text', () => {
   assert.match(svg, /tokray wrapped/);
   assert.match(svg, /@me &amp; &lt;you&gt;/);
   assert.ok(!svg.includes('<you>'));
-  assert.equal((svg.match(/<svg/g) || []).length, 1);
+  assert.equal((svg.match(/xmlns=/g) || []).length, 1);
+  assert.equal((svg.match(/<svg/g) || []).length, (svg.match(/<\/svg>/g) || []).length);
 });
 
 test('headline and share text adapt to the result', () => {

@@ -113,3 +113,11 @@ test('fix prints a paste-ready rules block', () => {
   const r = run(['fix', ...dirs()]);
   assert.match(r.out, /Token hygiene \(from tokray\)/);
 });
+
+test('dashboard writes a self-contained html file', () => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-dash-')), 'd.html');
+  const r = run(['dashboard', '--out', out, ...dirs()]);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /Dashboard saved/);
+  assert.match(fs.readFileSync(out, 'utf8'), /id="tokray-data"/);
+});
