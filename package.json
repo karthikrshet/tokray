@@ -1,7 +1,7 @@
 {
   "name": "tokray",
   "version": "0.1.0",
-  "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code and Codex sessions, explains prompt-cache misses, and fixes them. Local, zero-dependency.",
+  "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code and Codex sessions, explains prompt-cache misses, fixes them, and builds a clean offline dashboard. Local, zero runtime dependencies.",
   "type": "module",
   "bin": {
     "tokray": "bin/tokray.js"
@@ -12,14 +12,17 @@
     "action.yml",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "test": "node scripts/run-tests.js",
-    "check": "node scripts/check-syntax.js && npm test",
+    "check": "node scripts/check-syntax.js && node scripts/run-tests.js",
+    "build:ui": "node scripts/build-ui.js",
+    "check:ui": "node scripts/build-ui.js --check",
     "demo": "node scripts/demo.js"
   },
   "keywords": [
@@ -31,7 +34,8 @@
     "prompt-caching",
     "ai-agents",
     "developer-tools",
-    "cli"
+    "cli",
+    "dashboard"
   ],
   "author": "Karthik Rajesh Shet <https://karthikshet.com>",
   "license": "MIT",
@@ -42,5 +46,11 @@
   "homepage": "https://github.com/karthikrshet/tokray#readme",
   "bugs": {
     "url": "https://github.com/karthikrshet/tokray/issues"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.7.0"
   }
 }
