@@ -217,8 +217,8 @@ over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-i
 
 **Will this slow down my agent?** No. tokray never runs during a session. It only reads logs afterwards.
 
-**Is 80% waste realistic?** The demo data is deliberately wasteful so every detector fires. Real
-projects usually land between 10% and 35%. Post your grade.
+**Is 80% waste realistic?** The demo data is deliberately wasteful so every detector fires. Your own
+number depends on your habits and project. Run it and post your grade.
 
 **Why does a big file read cost so much more than its size?** Everything that enters the context is
 re-sent on every following call until the conversation is compacted. A 40k-token file read early in a
