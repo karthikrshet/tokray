@@ -1,7 +1,7 @@
 {
   "name": "tokray",
-  "version": "0.1.0",
-  "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code and Codex sessions, explains prompt-cache misses, fixes them, and builds a clean offline dashboard. Local, zero runtime dependencies.",
+  "version": "0.2.0",
+  "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code, Codex, Gemini CLI and OpenCode sessions, explains prompt-cache misses, tracks savings, and shows it all in a live status line and an offline dashboard. Local, zero runtime dependencies.",
   "type": "module",
   "bin": {
     "tokray": "bin/tokray.js"
@@ -37,7 +37,10 @@
     "developer-tools",
     "cli",
     "dashboard",
-    "saarthi"
+    "saarthi",
+    "gemini-cli",
+    "opencode",
+    "statusline"
   ],
   "author": "Karthik Rajesh Shet <https://karthikshet.com>",
   "license": "MIT",
