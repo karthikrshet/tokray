@@ -17,6 +17,8 @@ import { planFixes, applyDenyRules } from './fix/index.js';
 import { rulesBlock } from './fix/rules.js';
 import { measureTree, measureRef, compare, verdict, renderCiMarkdown } from './ci/context-budget.js';
 import { DETECTORS } from './detectors/index.js';
+import { weeklyTrend, savingsSince } from './trends.js';
+import { addMark, latestMark, readState } from './lib/state.js';
 
 const PKG = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8'));
 
@@ -32,6 +34,7 @@ ${c.bold('Commands')}
   fix            Show fixes and a paste-ready rules block; --apply writes the safe ones
   sessions       List your most expensive sessions
   ci             Fail a PR that bloats always-loaded agent instructions
+  mark [note]    Remember a change (e.g. trimmed CLAUDE.md) to measure savings after it
   detectors      List what tokray looks for
 
 ${c.bold('Options')}
@@ -61,7 +64,7 @@ export async function main(argv) {
   if (args.version) return console.log(PKG.version);
   const cmd = args._[0] || 'scan';
   if (args.help || cmd === 'help') return console.log(HELP);
-  const commands = { scan, dashboard, wrapped, fix, sessions, ci, detectors };
+  const commands = { scan, dashboard, wrapped, fix, sessions, ci, detectors, mark };
   const run = commands[cmd];
   if (!run) {
     log.err(`Unknown command "${cmd}".`);
@@ -76,6 +79,8 @@ function load(args) {
   const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir });
   const money = makeMoney({ currency: args.currency, rate: args.rate });
   const report = analyze(sessions);
+  report.trend = weeklyTrend(sessions);
+  report.savings = savingsSince(sessions, latestMark(readState()));
   return { sessions, scanned, money, report };
 }
 
@@ -150,6 +155,10 @@ function fix(args) {
         else log.ok(`added ${res.added.length} rule(s)${res.backup ? `, backup at ${res.backup}` : ''}`);
       }
     }
+    if (args.apply) {
+      addMark({ note: 'tokray fix --apply' });
+      log.info('Marked today as your "after" date. Future scans show what the fixes saved.');
+    }
   } else console.log(c.dim('\nNo automatic fixes for these sessions.'));
   if (plan.manual.length) {
     console.log(`\n${c.bold('Checklist')} ${c.dim('· do these once, save every session')}`);
@@ -190,6 +199,14 @@ function ci(args) {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (typeof args.out === 'string') writeFile(args.out, md);
   return v.pass ? 0 : 1;
+}
+
+function mark(args) {
+  const note = args._.slice(1).join(' ') || 'manual change';
+  const m = addMark({ note, project: typeof args.project === 'string' ? path.resolve(args.project) : '' });
+  log.ok(`Marked ${new Date(m.at).toISOString().slice(0, 16).replace('T', ' ')} UTC: "${m.note}"`);
+  console.log(c.dim('  Scans will now compare waste before and after this point. Stored in ~/.tokray/state.json (no content).'));
+  return 0;
 }
 
 function detectors() {
