@@ -1,0 +1,37 @@
+name: 'tokray context budget'
+description: 'Fail pull requests that bloat always-loaded AI agent instruction files (CLAUDE.md, AGENTS.md, Cursor rules, …).'
+author: 'Karthik Rajesh Shet'
+branding:
+  icon: 'activity'
+  color: 'purple'
+inputs:
+  base:
+    description: 'Git ref to compare against. Defaults to the PR base branch.'
+    required: false
+    default: ''
+  max-increase:
+    description: 'Allowed growth, as a percentage (10%) or a token count (500).'
+    required: false
+    default: '10%'
+  budget:
+    description: 'Optional absolute cap on always-loaded instruction tokens.'
+    required: false
+    default: ''
+  path:
+    description: 'Repository folder to check.'
+    required: false
+    default: '.'
+runs:
+  using: 'composite'
+  steps:
+    - name: Check agent context budget
+      shell: bash
+      env:
+        TOKRAY_BASE: ${{ inputs.base || format('origin/{0}', github.base_ref || 'main') }}
+        TOKRAY_MAX: ${{ inputs.max-increase }}
+        TOKRAY_BUDGET: ${{ inputs.budget }}
+        TOKRAY_PATH: ${{ inputs.path }}
+      run: |
+        args=(ci --base "$TOKRAY_BASE" --max-increase "$TOKRAY_MAX" --path "$TOKRAY_PATH")
+        if [ -n "$TOKRAY_BUDGET" ]; then args+=(--budget "$TOKRAY_BUDGET"); fi
+        node "${{ github.action_path }}/bin/tokray.js" "${args[@]}"

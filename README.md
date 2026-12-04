@@ -1,3 +1,269 @@
-# Tokray
+<div align="center">
 
-X-ray your AI coding agent token spend. Work in progress.
+# 🩻 tokray
+
+**X-ray your AI coding agents. See where the tokens went, why, and how to stop the leak.**
+
+[![CI](https://github.com/karthikrshet/tokray/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikrshet/tokray/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-a855f7.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
+![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Privacy](https://img.shields.io/badge/data-stays%20local-22d3ee)
+
+```bash
+npx tokray
+```
+
+One command. No signup, no API key, no proxy. It reads the session logs your agents already keep
+on your machine and tells you what you wasted.
+
+<img src="assets/wrapped-example.png" width="720" alt="tokray wrapped card in white and orange: 80% of my AI agent spend was waste, grade F, biggest leak prompt-cache misses" />
+
+</div>
+
+---
+
+## Why
+
+Every developer now runs coding agents, and almost nobody knows where their tokens go. Usage
+dashboards tell you **how much** you spent. tokray tells you **why**, and what to change:
+
+- the 40k-token lockfile your agent read in full, then re-sent on every later call
+- the same file read three times without a single edit in between
+- `npm test` failing five times in a row while the agent guessed
+- the prompt cache you threw away by editing `CLAUDE.md` mid-session or walking away for ten minutes
+- Opus answering "what does `git stash` do?"
+
+## Quick start
+
+```bash
+npx tokray                 # last 30 days, every supported agent
+npx tokray --since 7d      # just this week
+npx tokray dashboard       # clean offline HTML report → tokray-dashboard.html
+npx tokray fix             # what to change (add --apply for the safe automatic fixes)
+npx tokray wrapped         # shareable card → tokray-wrapped.svg
+```
+
+No agent history yet? See every report on sample data:
+
+```bash
+git clone https://github.com/karthikrshet/tokray && cd tokray && npm run demo
+```
+
+Example output (from `npm run demo`):
+
+```text
+🩻 tokray  3 sessions · Nov 20 · Claude Code, Codex CLI
+
+  Spent      $2.35  18 calls · 822.9k tokens
+  Wasted     $1.88  ████████████████░░░░ 80%  Grade F · On fire
+  Cache hit  57%
+
+Where it leaked
+  Prompt-cache misses            $1.09  2 findings
+  Oversized tool outputs         $0.47  2 findings
+  Repeated file reads            $0.21  2 findings
+  Premium model on simple tasks  $0.05  1 finding
+  Retry loops and error streaks  $0.05  1 finding
+  Bloated instruction files      $0.01  1 finding
+
+Top fixes (3 of 9)
+   1. [MEDIUM] 1 cache miss: cache expired after an idle gap  $0.55
+      shop · Claude Code · sess-main
+      ↳ call #9 re-wrote 107,000 tokens (idle 10 min)
+      Fix: The prompt cache lives about 5 minutes. Before a long break, run /compact …
+   2. [MEDIUM] 1 cache miss: instructions file edited mid-session  $0.55
+      ↳ call #8 re-wrote 95,000 tokens (CLAUDE.md)
+   3. [MEDIUM] Read package-lock.json returned 40,000 tokens  $0.37
+      ↳ call #2, carried by 7 later call(s)
+      Fix: This is a generated/vendored file. Block it: tokray fix --apply adds a Read deny rule …
+```
+
+## Dashboard
+
+`tokray dashboard` writes one self-contained HTML file: white and orange, built with React and
+[react-icons](https://react-icons.github.io/react-icons/), and it works offline. Filter findings by
+severity, search them, click a leak to focus on it, expand the evidence, print it, or copy your
+share text. The file carries a strict Content-Security-Policy and loads nothing from the network,
+so you can email it or attach it to an issue.
+
+<img src="assets/dashboard.png" width="860" alt="tokray dashboard: wasted $1.88 (80%), grade F, KPI cards for spend, cache hit, tokens and tool calls, a where-it-leaked bar list, model and project breakdowns, and filterable top fixes" />
+
+React is only a build-time dependency: the UI is pre-bundled into the package, so `npx tokray`
+still installs **zero** runtime dependencies.
+
+## What it finds
+
+| Detector | What it catches | How waste is counted |
+|---|---|---|
+| **Prompt-cache misses** (cache doctor) | Calls that re-wrote the whole context instead of reading it from cache, with the reason: idle gap past the cache TTL, instructions edited mid-session, model switched, or prompt prefix changed | Re-written tokens × (cache-write price − cache-read price) |
+| **Oversized tool outputs** | One tool result above 8k tokens: whole-file reads, noisy test logs, huge MCP responses, generated files | Tokens above a 2k "well-scoped" result, re-sent on every later call until compaction |
+| **Repeated file reads** | The same file read again with no edit in between (shell `cat`/`sed -n` reads count too) | Each duplicate copy × the calls that carried it |
+| **Retry loops and error streaks** | The same tool call with identical input 3+ times, or 3+ failing calls in a row | Repeated results, plus the calls spent on failing attempts |
+| **Bloated instruction files** | `CLAUDE.md` / `AGENTS.md` (project + user) above ~2.5k tokens, loaded on every call | Tokens over budget × every call in that project |
+| **Premium model on simple tasks** | Short, tool-light sessions on Opus-class models | Difference vs. a cheaper model for the same tokens |
+
+Detectors run in a fixed order and **claim** the tool calls they explain, so the same tokens are
+never counted twice. Total waste is capped at 90% of spend. Run `tokray detectors` for the list.
+Details and formulas: [docs/detectors.md](docs/detectors.md).
+
+### Grades
+
+| Grade | Waste | |
+|---|---|---|
+| **A** | under 10% | Lean |
+| **B** | 10–20% | Tidy |
+| **C** | 20–30% | Leaky |
+| **D** | 30–45% | Wasteful |
+| **F** | 45%+ | On fire |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `tokray` / `tokray scan` | The full X-ray: spend, waste, grade, where it leaked, top fixes |
+| `tokray dashboard` | Offline HTML dashboard (`--out report.html`) |
+| `tokray fix` | A fix plan: automatic changes, a checklist, and a paste-ready rules block. Add `--apply` to write the automatic ones |
+| `tokray wrapped` | A 1200×630 SVG card plus share text. `--out card.svg`, `--handle @you` |
+| `tokray sessions` | Your most expensive sessions |
+| `tokray ci` | Fails a PR that bloats always-loaded agent instructions (see below) |
+| `tokray detectors` | What tokray looks for |
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `--since` | `30d` | `7d`, `12h`, `2w`, `3m`, `all`, or a date like `2026-11-01` |
+| `--agent` | both | `claude` or `codex` |
+| `--project` | all | Only sessions whose folder name or path matches |
+| `--currency` / `--rate` | `usd` | `--currency inr` uses a built-in rough rate (shown as `≈`); add `--rate 88.4` for an exact one |
+| `--json` / `--md` | terminal | Machine-readable JSON (versioned schema) or a markdown report for issues and PRs |
+| `--out` | stdout | Write the report or card to a file |
+| `--limit` / `--verbose` | `8` | How many findings to show / show all evidence |
+| `--claude-dir` / `--codex-dir` | `~/.claude/projects`, `~/.codex/sessions` | Point at other transcript folders. Also `TOKRAY_CLAUDE_DIR`, `TOKRAY_CODEX_DIR`, `CODEX_HOME` |
+
+### `tokray fix`
+
+```text
+◆ Fix plan (dry run, add --apply to write the automatic ones)
+
+Automatic · Claude Code deny rules so agents stop loading generated files
+  ~/code/shop/.claude/settings.json (this waste cost $0.37)
+    + Read(./package-lock.json)
+
+Checklist · do these once, save every session
+  1. The prompt cache lives about 5 minutes. Before a long break, run /compact …
+  2. Editing CLAUDE.md / AGENTS.md / settings changes the start of the prompt …
+
+Paste into CLAUDE.md / AGENTS.md · only rules for problems found, ~100 tokens
+  ## Token hygiene (from tokray)
+  - If the same command fails twice, stop and explain the error before trying again.
+```
+
+Only safe, reversible changes are automated: `--apply` adds `permissions.deny` read rules for
+generated and vendored files (lockfiles, `node_modules`, `dist`, …) to `.claude/settings.json`,
+keeps everything already in that file, writes a `.tokray-bak` backup first, and never touches a
+file it cannot parse.
+
+## Keep your agent context lean in CI
+
+Every token in `CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, `.claude/rules`, `GEMINI.md` or
+`.github/copilot-instructions.md` is paid on **every call, by every developer**. `tokray ci`
+compares those files with the base branch and fails when they grow too much.
+
+```yaml
+# .github/workflows/agent-context.yml
+name: Agent context budget
+on: pull_request
+jobs:
+  tokray:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: karthikrshet/tokray@main
+        with:
+          max-increase: '10%'   # or a token count, e.g. '500'
+          budget: '4000'        # optional hard cap
+```
+
+The job summary shows a per-file table and what the change costs per developer per month. Locally:
+
+```bash
+npx tokray ci --base origin/main --max-increase 10%
+```
+
+## Privacy
+
+- tokray reads files that are already on your disk and makes **no network requests**.
+- Nothing is uploaded, logged or cached. The wrapped card contains totals only: no prompts,
+  code, file contents or paths.
+- Zero dependencies, so there is no supply chain to trust beyond Node itself.
+
+More in [docs/privacy.md](docs/privacy.md).
+
+## How costs are estimated
+
+Costs use public list prices per million tokens for input, output, cache writes and cache reads,
+matched by model family (Opus, Sonnet, Haiku, GPT-5, Gemini, …). They are **estimates for finding
+waste**, not a bill: subscriptions, discounts and batch pricing are not modelled.
+
+Override any price with a JSON file:
+
+```bash
+echo '{"opus": [5, 25, 6.25, 0.5]}' > prices.json
+TOKRAY_PRICES=prices.json npx tokray
+```
+
+Tool-result sizes are estimated at ~4 characters per token. Claude Code writes one log line per
+content block and repeats the usage on each, so tokray dedupes by message id; summing raw lines
+over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-it-works.md).
+
+## Supported agents
+
+| Agent | Transcripts | Status |
+|---|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` | ✅ full (cache doctor, deny-rule fixes) |
+| OpenAI Codex CLI | `~/.codex/sessions/**/rollout-*.jsonl` | ✅ usage, reads, loops, instruction files |
+| Gemini CLI, OpenCode, Cursor | | 🛠 planned, PRs welcome |
+
+## FAQ
+
+**Will this slow down my agent?** No. tokray never runs during a session. It only reads logs afterwards.
+
+**Is 80% waste realistic?** The demo data is deliberately wasteful so every detector fires. Your own
+number depends on your habits and project. Run it and post your grade.
+
+**Why does a big file read cost so much more than its size?** Everything that enters the context is
+re-sent on every following call until the conversation is compacted. A 40k-token file read early in a
+50-call session is paid for 50 times (mostly at the cheaper cache-read price).
+
+**Does it work with a Claude or ChatGPT subscription?** Yes. You may not pay per token, but waste still
+burns through your usage limits and makes sessions slower. The dollar figures show the relative size.
+
+**Pairs well with** [Saarthi](https://github.com/karthikrshet/saarthi), the agent harness: Saarthi
+keeps sessions disciplined, tokray shows what they cost.
+
+## Roadmap
+
+- [ ] More agents: Gemini CLI, OpenCode, Cursor
+- [ ] `tokray watch`: live warnings while a session is running
+- [ ] Team memory: turn "you explained this in 14 sessions" into a saved note
+- [ ] Opt-in anonymous benchmark: which agent setups are most token-efficient
+
+## Contributing
+
+Issues and PRs are welcome. The project has zero runtime dependencies and every behaviour change
+comes with a test: see [CONTRIBUTING.md](CONTRIBUTING.md). Adding a detector is one file in
+`src/detectors/` plus a test.
+
+```bash
+npm test          # node:test, no install needed
+npm run demo      # see the reports on sample transcripts
+npm install && npm run build:ui   # only if you change the dashboard in web/
+```
+
+## License
+
+[MIT](LICENSE) © Karthik Rajesh Shet
