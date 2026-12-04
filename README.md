@@ -102,3 +102,50 @@ Details and formulas: [docs/detectors.md](docs/detectors.md).
 | **C** | 20–30% | Leaky |
 | **D** | 30–45% | Wasteful |
 | **F** | 45%+ | On fire |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `tokray` / `tokray scan` | The full X-ray: spend, waste, grade, where it leaked, top fixes |
+| `tokray fix` | A fix plan: automatic changes, a checklist, and a paste-ready rules block. Add `--apply` to write the automatic ones |
+| `tokray wrapped` | A 1200×630 SVG card plus share text. `--out card.svg`, `--handle @you` |
+| `tokray sessions` | Your most expensive sessions |
+| `tokray ci` | Fails a PR that bloats always-loaded agent instructions (see below) |
+| `tokray detectors` | What tokray looks for |
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `--since` | `30d` | `7d`, `12h`, `2w`, `3m`, `all`, or a date like `2026-11-01` |
+| `--agent` | both | `claude` or `codex` |
+| `--project` | all | Only sessions whose folder name or path matches |
+| `--currency` / `--rate` | `usd` | `--currency inr` uses a built-in rough rate (shown as `≈`); add `--rate 88.4` for an exact one |
+| `--json` / `--md` | terminal | Machine-readable JSON (versioned schema) or a markdown report for issues and PRs |
+| `--out` | stdout | Write the report or card to a file |
+| `--limit` / `--verbose` | `8` | How many findings to show / show all evidence |
+| `--claude-dir` / `--codex-dir` | `~/.claude/projects`, `~/.codex/sessions` | Point at other transcript folders. Also `TOKRAY_CLAUDE_DIR`, `TOKRAY_CODEX_DIR`, `CODEX_HOME` |
+
+### `tokray fix`
+
+```text
+◆ Fix plan (dry run, add --apply to write the automatic ones)
+
+Automatic · Claude Code deny rules so agents stop loading generated files
+  ~/code/shop/.claude/settings.json (this waste cost $0.37)
+    + Read(./package-lock.json)
+
+Checklist · do these once, save every session
+  1. The prompt cache lives about 5 minutes. Before a long break, run /compact …
+  2. Editing CLAUDE.md / AGENTS.md / settings changes the start of the prompt …
+
+Paste into CLAUDE.md / AGENTS.md · only rules for problems found, ~100 tokens
+  ## Token hygiene (from tokray)
+  - If the same command fails twice, stop and explain the error before trying again.
+```
+
+Only safe, reversible changes are automated: `--apply` adds `permissions.deny` read rules for
+generated and vendored files (lockfiles, `node_modules`, `dist`, …) to `.claude/settings.json`,
+keeps everything already in that file, writes a `.tokray-bak` backup first, and never touches a
+file it cannot parse.
