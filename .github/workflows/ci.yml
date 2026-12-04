@@ -26,6 +26,17 @@ jobs:
       - run: node scripts/run-tests.js
       - run: node scripts/demo.js
 
+  ui-assets:
+    name: UI bundle is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check:ui
+
   context-budget:
     name: Agent context budget
     if: github.event_name == 'pull_request'
