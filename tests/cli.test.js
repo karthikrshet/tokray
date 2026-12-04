@@ -27,6 +27,7 @@ test('--version and --help', () => {
   assert.equal(h.code, 0);
   assert.match(h.out, /Commands/);
   assert.match(h.out, /wrapped/);
+  assert.match(h.out, /Built with Saarthi/);
 });
 
 test('scan is the default command', () => {
