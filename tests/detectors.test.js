@@ -147,3 +147,9 @@ test('util helpers', () => {
   assert.equal(shortPath('/p/src/a.js', '/p'), 'src/a.js');
   assert.equal(shortPath('/q/a.js', '/p'), '/q/a.js');
 });
+
+test('shortPath handles Windows paths and sibling folders', () => {
+  assert.equal(shortPath('C:\\code\\shop\\src\\a.js', 'C:\\code\\shop'), 'src/a.js');
+  assert.equal(shortPath('/p-other/a.js', '/p'), '/p-other/a.js');
+  assert.equal(shortPath('/p/a.js', '/p/'), 'a.js');
+});

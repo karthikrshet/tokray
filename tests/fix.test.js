@@ -71,3 +71,7 @@ test('applyDenyRules never overwrites invalid JSON', () => {
   assert.match(r.error, /left untouched/);
   assert.equal(fs.readFileSync(file, 'utf8'), '{ broken');
 });
+
+test('denyRuleFor works with Windows-style paths', () => {
+  assert.equal(denyRuleFor('C:\\code\\shop\\dist\\app.js', 'C:\\code\\shop'), 'Read(./dist/**)');
+});
