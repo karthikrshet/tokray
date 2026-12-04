@@ -41,9 +41,15 @@ export function App({ data }) {
           <LuShieldCheck size={16} aria-hidden="true" /> Generated locally by tokray {version}. Nothing left your machine.
           {report.currency?.approximate ? ` Currency at an approximate rate of ${report.currency.rate}/USD.` : ''} Costs are list-price estimates.
         </span>
-        <a href="https://github.com/karthikrshet/tokray" target="_blank" rel="noreferrer">
-          <LuGithub size={16} aria-hidden="true" /> karthikrshet/tokray
-        </a>
+        <span>
+          <a href="https://github.com/karthikrshet/tokray" target="_blank" rel="noreferrer">
+            <LuGithub size={16} aria-hidden="true" /> karthikrshet/tokray
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/karthikrshet/saarthi" target="_blank" rel="noreferrer">
+            Built with Saarthi
+          </a>
+        </span>
       </footer>
     </main>
   );
