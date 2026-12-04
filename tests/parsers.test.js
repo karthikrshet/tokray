@@ -10,6 +10,7 @@ import { loadSessions } from '../src/parsers/index.js';
 
 let fx;
 before(() => {
+  process.env.TOKRAY_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-home-'));
   fx = buildFixtures(fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-p-')));
 });
 
@@ -82,15 +83,16 @@ test('loadSessions finds both agents and filters', () => {
   const opts = { claudeDir: fx.claudeDir, codexDir: fx.codexDir };
   const all = loadSessions(opts);
   assert.equal(all.sessions.length, 3);
-  assert.equal(all.scanned.length, 2);
+  assert.equal(all.scanned.length, 4);
   assert.equal(loadSessions({ ...opts, agent: 'codex' }).sessions.length, 1);
   assert.equal(loadSessions({ ...opts, project: 'nope' }).sessions.length, 0);
   assert.equal(loadSessions({ ...opts, since: Date.now() + 1e9 }).sessions.length, 0);
   assert.throws(() => loadSessions({ ...opts, agent: 'vim' }), /Unknown agent/);
+  assert.equal(loadSessions({ ...opts, agent: 'gemini' }).sessions.length, 0);
 });
 
 test('loadSessions reports missing directories instead of failing', () => {
-  const r = loadSessions({ claudeDir: '/nope/a', codexDir: '/nope/b' });
+  const r = loadSessions({ claudeDir: '/nope/a', codexDir: '/nope/b', geminiDir: '/nope/c', opencodeDir: '/nope/d' });
   assert.equal(r.sessions.length, 0);
   assert.ok(r.scanned.every((x) => x.found === false));
 });
