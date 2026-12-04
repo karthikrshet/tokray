@@ -1,0 +1,27 @@
+name: Bug report
+description: Something tokray got wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: tokray version and Node version
+      placeholder: 'tokray 0.1.0, node 22.11'
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex CLI, Other]
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal transcript sample (optional)
+      description: Redact prompts, code and secrets first. A few anonymized JSONL lines are enough.
+      render: jsonl
