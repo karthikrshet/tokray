@@ -34,10 +34,14 @@ export const isInstructionFile = (p) => INSTRUCTION_FILE.test(String(p || '').re
 const GENERATED = /(^|\/)(node_modules|dist|build|out|\.next|\.nuxt|coverage|vendor|target|__pycache__|\.venv)(\/|$)|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|composer\.lock|Gemfile\.lock|go\.sum)$|\.min\.(js|css)$|\.map$/;
 export const isGenerated = (p) => GENERATED.test(String(p || '').replace(/\\/g, '/'));
 
+/** Forward slashes everywhere, so Windows transcripts compare like POSIX ones. */
+export const slash = (p) => String(p || '').replace(/\\/g, '/');
+
 /** Shorten an absolute path to be relative to the session cwd. */
 export function shortPath(p, cwd) {
-  const s = String(p || '');
-  if (cwd && s.startsWith(cwd)) return s.slice(cwd.length).replace(/^\/+/, '') || s;
+  const s = slash(p);
+  const base = slash(cwd).replace(/\/+$/, '');
+  if (base && s.startsWith(base + '/')) return s.slice(base.length + 1) || s;
   return s;
 }
 
