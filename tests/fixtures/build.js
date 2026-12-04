@@ -7,7 +7,7 @@ const T0 = Date.parse('2026-11-20T09:00:00.000Z');
 const at = (sec) => new Date(T0 + sec * 1000).toISOString();
 const text = (tokens) => 'x'.repeat(tokens * 4);
 
-export function buildFixtures(root) {
+export function buildFixtures(root, { history = false } = {}) {
   const projectDir = path.join(root, 'projects', 'shop');
   fs.mkdirSync(path.join(projectDir, '.claude'), { recursive: true });
   // ~3.5k token CLAUDE.md: loaded on every call
@@ -19,7 +19,18 @@ export function buildFixtures(root) {
   writeJsonl(path.join(claudeDir, '-home-dev-shop', 'sess-main.jsonl'), mainSession(projectDir));
   writeJsonl(path.join(claudeDir, '-home-dev-shop', 'sess-tiny.jsonl'), tinySession(projectDir));
   writeJsonl(path.join(codexDir, '2026', '11', '20', 'rollout-2026-11-20T10-00-00-abc.jsonl'), codexSession(projectDir));
-  return { root, claudeDir, codexDir, projectDir };
+  if (history) {
+    // Weekly history: wasteful weeks before 2026-11-24, lean weeks after (for trends and savings).
+    const weeks = [
+      ['2026-10-29T09:00:00Z', 3],
+      ['2026-11-05T09:00:00Z', 3],
+      ['2026-11-12T09:00:00Z', 2],
+      ['2026-11-26T09:00:00Z', 0],
+      ['2026-12-02T09:00:00Z', 0],
+    ];
+    weeks.forEach(([iso, dupes], i) => writeJsonl(path.join(claudeDir, '-home-dev-shop', `hist-${i}.jsonl`), historySession(projectDir, Date.parse(iso), dupes, `hist-${i}`)));
+  }
+  return { root, claudeDir, codexDir, projectDir, markAt: Date.parse('2026-11-24T00:00:00Z') };
 }
 
 function writeJsonl(file, rows) {
@@ -125,5 +136,23 @@ function codexSession(cwd) {
   count(21700, 15500, 120);
   out('c3', 6000);
   count(27900, 21700, 400);
+  return rows;
+}
+
+/** A 10-call Sonnet session; `dupes` extra re-reads of a 10k-token file make it wasteful. */
+function historySession(cwd, t0, dupes, id) {
+  const rows = [];
+  const base = { sessionId: id, cwd };
+  const iso = (sec) => new Date(t0 + sec * 1000).toISOString();
+  let ctx = 15000;
+  for (let i = 0; i < 10; i++) {
+    const usage = { input_tokens: 5, output_tokens: 300, cache_creation_input_tokens: i === 0 ? ctx : 2500, cache_read_input_tokens: i === 0 ? 0 : ctx };
+    const reread = i > 0 && i <= dupes;
+    const content = [{ type: 'tool_use', id: `${id}-t${i}`, name: 'Read', input: { file_path: `${cwd}/src/${reread || i === 0 ? 'big' : 'f' + i}.js` } }];
+    rows.push({ ...base, type: 'assistant', timestamp: iso(i * 30), message: { id: `${id}-m${i}`, model: 'claude-sonnet-4-5', content, usage } });
+    const size = reread || i === 0 ? 10000 : 1500;
+    rows.push({ ...base, type: 'user', timestamp: iso(i * 30 + 5), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `${id}-t${i}`, content: text(size) }] } });
+    ctx += i === 0 ? 0 : 2500;
+  }
   return rows;
 }
