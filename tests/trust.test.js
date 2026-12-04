@@ -71,6 +71,13 @@ test('offline: dashboard, wrapped and fix --apply write files without network', 
   }
 });
 
+test('offline: tokray statusline', () => {
+  const transcript = path.join(fx.claudeDir, '-home-dev-shop', 'sess-main.jsonl');
+  const r = offline(['statusline'], JSON.stringify({ transcript_path: transcript }));
+  assert.ok(!r.err.includes('TOKRAY_NETWORK_BLOCKED'), r.err);
+  assert.match(r.out, /^🩻/);
+});
+
 test('offline: tokray ci', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-trust-ci-'));
   const git = (...a) => execFileSync('git', a, { cwd: d, stdio: 'pipe' });
