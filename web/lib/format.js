@@ -35,5 +35,5 @@ export function dateRange(range) {
   return a === b ? a : `${a} – ${b}`;
 }
 
-export const AGENT_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI' };
+export const AGENT_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI', 'gemini-cli': 'Gemini CLI', opencode: 'OpenCode' };
 export const agentLabel = (a) => AGENT_LABEL[a] || a;
