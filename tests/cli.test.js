@@ -122,3 +122,36 @@ test('dashboard writes a self-contained html file', () => {
   assert.match(r.out, /Dashboard saved/);
   assert.match(fs.readFileSync(out, 'utf8'), /id="tokray-data"/);
 });
+
+test('mark records a change and scans then report savings', () => {
+  const h = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-mark-home-'));
+  const hist = buildFixtures(fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-mark-')), { history: true });
+  const env = { ...process.env, NO_COLOR: '1', TOKRAY_HOME: h };
+  const go = (args) => spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', env });
+  const hd = ['--claude-dir', hist.claudeDir, '--codex-dir', hist.codexDir, '--since', 'all'];
+  assert.doesNotMatch(go(hd).stdout, /Since .* waste/);
+  const m = go(['mark', 'trimmed', 'CLAUDE.md']);
+  assert.equal(m.status, 0);
+  assert.match(m.stdout, /trimmed CLAUDE.md/);
+  // move the mark back to the fixture's "fix day" so both sides have sessions
+  const file = path.join(h, '.tokray', 'state.json');
+  const st = JSON.parse(fs.readFileSync(file, 'utf8'));
+  st.marks[0].at = hist.markAt;
+  fs.writeFileSync(file, JSON.stringify(st));
+  const out = go(hd).stdout;
+  assert.match(out, /Since Nov 24 \(trimmed CLAUDE.md\): waste \d+% → \d+%, saved/);
+  assert.match(out, /Weekly trend/);
+  assert.match(go(['scan', '--md', ...hd]).stdout, /### Weekly trend/);
+  const j = JSON.parse(go(['scan', '--json', ...hd]).stdout);
+  assert.equal(j.savings.ready, true);
+  assert.ok(j.trend.length > 1);
+});
+
+test('fix --apply sets the savings mark', () => {
+  const h = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-apply-home-'));
+  const f2 = buildFixtures(fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-apply-')));
+  const r = spawnSync(process.execPath, [BIN, 'fix', '--apply', '--claude-dir', f2.claudeDir, '--codex-dir', f2.codexDir, '--since', 'all'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', TOKRAY_HOME: h } });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Marked today/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(h, '.tokray', 'state.json'), 'utf8')).marks.length, 1);
+});
