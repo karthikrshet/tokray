@@ -276,6 +276,18 @@ a:hover {
   display: grid;
   gap: 18px;
 }
+.page > *,
+.summary > *,
+.grid-2 > *,
+.stack > * {
+  min-width: 0;
+}
+.brand {
+  min-width: 0;
+}
+.brand p {
+  overflow-wrap: anywhere;
+}
 
 /* leaks */
 .leaks {
@@ -538,8 +550,17 @@ a:hover {
   }
 }
 @media (max-width: 520px) {
-  .summary {
-    grid-template-columns: 1fr;
+  .page {
+    padding: 18px 14px 36px;
+  }
+  .kpi .muted {
+    display: none;
+  }
+  .bar-cell {
+    display: none;
+  }
+  .finding-head {
+    flex-wrap: wrap;
   }
   .search {
     min-width: 0;

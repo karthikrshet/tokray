@@ -10,6 +10,7 @@ export function Breakdown({ title, icon: Icon, rows, money, total }) {
           <Icon size={18} aria-hidden="true" /> {title}
         </h2>
       </div>
+      <div className="table-wrap">
       <table className="table">
         <tbody>
           {rows.map((r) => (
@@ -28,6 +29,7 @@ export function Breakdown({ title, icon: Icon, rows, money, total }) {
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }
