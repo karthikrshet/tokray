@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # react and react-dom must move together, and the UI bundle must be rebuilt (npm run build:ui).
+      react:
+        patterns: [react, react-dom]
+      build-tools:
+        patterns: [esbuild, react-icons]
   - package-ecosystem: github-actions
     directory: /
     schedule:
