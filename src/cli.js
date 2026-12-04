@@ -17,6 +17,9 @@ import { planFixes, applyDenyRules } from './fix/index.js';
 import { rulesBlock } from './fix/rules.js';
 import { measureTree, measureRef, compare, verdict, renderCiMarkdown } from './ci/context-budget.js';
 import { DETECTORS } from './detectors/index.js';
+import { weeklyTrend, savingsSince } from './trends.js';
+import { statusLine, installStatusLine } from './statusline.js';
+import { addMark, latestMark, readState } from './lib/state.js';
 
 const PKG = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8'));
 
@@ -31,12 +34,14 @@ ${c.bold('Commands')}
   wrapped        Make a shareable SVG card of your stats
   fix            Show fixes and a paste-ready rules block; --apply writes the safe ones
   sessions       List your most expensive sessions
+  statusline     Live cost + leak warnings in Claude Code (--install to set it up)
   ci             Fail a PR that bloats always-loaded agent instructions
+  mark [note]    Remember a change (e.g. trimmed CLAUDE.md) to measure savings after it
   detectors      List what tokray looks for
 
 ${c.bold('Options')}
   --since <t>        Time window: 7d, 12h, 2w, 3m, all, or 2026-11-01 (default 30d)
-  --agent <a>        claude | codex (default: both)
+  --agent <a>        claude | codex | gemini | opencode (default: all)
   --project <p>      Only sessions whose folder matches
   --currency <c>     usd, inr, eur, gbp, jpy, … (default usd)
   --rate <n>         Exchange rate per USD (exact instead of built-in ≈)
@@ -46,6 +51,8 @@ ${c.bold('Options')}
   --verbose          Show every finding with full evidence
   --claude-dir <d>   Claude Code transcripts (default ~/.claude/projects)
   --codex-dir <d>    Codex transcripts (default ~/.codex/sessions)
+  --gemini-dir <d>   Gemini CLI sessions (default ~/.gemini/tmp) [beta]
+  --opencode-dir <d> OpenCode data folder (default ~/.local/share/opencode) [beta]
 
 ${c.bold('ci options')}
   --base <ref>         Git ref to compare with (default origin/main)
@@ -61,7 +68,7 @@ export async function main(argv) {
   if (args.version) return console.log(PKG.version);
   const cmd = args._[0] || 'scan';
   if (args.help || cmd === 'help') return console.log(HELP);
-  const commands = { scan, dashboard, wrapped, fix, sessions, ci, detectors };
+  const commands = { scan, dashboard, wrapped, fix, sessions, ci, detectors, mark, statusline };
   const run = commands[cmd];
   if (!run) {
     log.err(`Unknown command "${cmd}".`);
@@ -73,15 +80,17 @@ export async function main(argv) {
 
 function load(args) {
   const since = parseSince(args.since);
-  const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir });
+  const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir, geminiDir: args.geminiDir, opencodeDir: args.opencodeDir });
   const money = makeMoney({ currency: args.currency, rate: args.rate });
   const report = analyze(sessions);
+  report.trend = weeklyTrend(sessions);
+  report.savings = savingsSince(sessions, latestMark(readState()));
   return { sessions, scanned, money, report };
 }
 
 function explainEmpty(scanned) {
   log.warn('No agent sessions found.');
-  for (const s of scanned) console.log(`  ${s.found ? c.green('✔') : c.dim('–')} ${s.label}: ${s.dir} ${c.dim(s.found ? `(${s.files} file(s) in range)` : '(not found)')}`);
+  for (const s of scanned) console.log(`  ${s.found ? c.green('✔') : c.dim('–')} ${s.label}${s.beta ? ' (beta)' : ''}: ${s.dir} ${c.dim(s.found ? `(${s.files} item(s) in range)` : '(not found)')}`);
   console.log(c.dim('  Try --since all, or point at a folder with --claude-dir / --codex-dir.'));
 }
 
@@ -150,6 +159,10 @@ function fix(args) {
         else log.ok(`added ${res.added.length} rule(s)${res.backup ? `, backup at ${res.backup}` : ''}`);
       }
     }
+    if (args.apply) {
+      addMark({ note: 'tokray fix --apply' });
+      log.info('Marked today as your "after" date. Future scans show what the fixes saved.');
+    }
   } else console.log(c.dim('\nNo automatic fixes for these sessions.'));
   if (plan.manual.length) {
     console.log(`\n${c.bold('Checklist')} ${c.dim('· do these once, save every session')}`);
@@ -190,6 +203,48 @@ function ci(args) {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (typeof args.out === 'string') writeFile(args.out, md);
   return v.pass ? 0 : 1;
+}
+
+function statusline(args) {
+  if (args.install) {
+    const r = installStatusLine({ global: Boolean(args.global), force: Boolean(args.force) });
+    if (!r.ok) {
+      log.err(`${r.file}: ${r.error}`);
+      return 1;
+    }
+    if (!r.changed) log.info(`Already installed in ${r.file}`);
+    else log.ok(`Status line installed in ${r.file}${r.backup ? ` (backup: ${r.backup})` : ''}`);
+    console.log(c.dim('  Restart Claude Code to see it. Remove the "statusLine" entry to turn it off.'));
+    return 0;
+  }
+  let payload = {};
+  if (!process.stdin.isTTY) {
+    try {
+      payload = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+    } catch {
+      payload = {};
+    }
+  } else {
+    console.log('tokray statusline reads the JSON Claude Code sends to status-line commands.');
+    console.log('Set it up with: npx tokray statusline --install   (add --global for all projects)');
+    return 0;
+  }
+  const money = makeMoney({ currency: args.currency, rate: args.rate });
+  const color = !process.env.NO_COLOR && args.color !== false;
+  try {
+    console.log(statusLine(payload, { color, money: money.fmt }));
+  } catch {
+    console.log('🩻 tokray');
+  }
+  return 0;
+}
+
+function mark(args) {
+  const note = args._.slice(1).join(' ') || 'manual change';
+  const m = addMark({ note, project: typeof args.project === 'string' ? path.resolve(args.project) : '' });
+  log.ok(`Marked ${new Date(m.at).toISOString().slice(0, 16).replace('T', ' ')} UTC: "${m.note}"`);
+  console.log(c.dim('  Scans will now compare waste before and after this point. Stored in ~/.tokray/state.json (no content).'));
+  return 0;
 }
 
 function detectors() {

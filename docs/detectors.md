@@ -67,6 +67,8 @@ For each project folder and agent, measures the always-loaded files:
 
 - Claude Code: `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`, `~/.claude/CLAUDE.md`
 - Codex: `AGENTS.md`, `~/.codex/AGENTS.md`
+- Gemini CLI: `GEMINI.md`, `~/.gemini/GEMINI.md`
+- OpenCode: `AGENTS.md`, `~/.config/opencode/AGENTS.md`
 
 Above 2,500 tokens, the excess is charged at the cache-read price on every main-thread call in
 that project. These files are measured as they are **now**, not as they were during the session.

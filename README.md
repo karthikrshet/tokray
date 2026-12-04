@@ -9,6 +9,8 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Privacy](https://img.shields.io/badge/data-stays%20local-22d3ee)
+[![CodeQL](https://github.com/karthikrshet/tokray/actions/workflows/codeql.yml/badge.svg)](https://github.com/karthikrshet/tokray/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/karthikrshet/tokray/badge)](https://scorecard.dev/viewer/?uri=github.com/karthikrshet/tokray)
 [![Built with Saarthi](https://img.shields.io/badge/built%20with-Saarthi-f97316)](https://github.com/karthikrshet/saarthi)
 
 ```bash
@@ -18,7 +20,7 @@ npx tokray
 One command. No signup, no API key, no proxy. It reads the session logs your agents already keep
 on your machine and tells you what you wasted.
 
-<img src="assets/wrapped-example.png" width="720" alt="tokray wrapped card in white and orange: 80% of my AI agent spend was waste, grade F, biggest leak prompt-cache misses" />
+<img src="assets/demo-terminal.gif" width="760" alt="Terminal demo: npx tokray shows spend, waste and top fixes, then tokray fix prints a fix plan, then tokray wrapped saves a share card" />
 
 </div>
 
@@ -42,6 +44,7 @@ npx tokray                 # last 30 days, every supported agent
 npx tokray --since 7d      # just this week
 npx tokray dashboard       # clean offline HTML report → tokray-dashboard.html
 npx tokray fix             # what to change (add --apply for the safe automatic fixes)
+npx tokray statusline --install   # live cost + leak warnings inside Claude Code
 npx tokray wrapped         # shareable card → tokray-wrapped.svg
 ```
 
@@ -51,47 +54,50 @@ No agent history yet? See every report on sample data:
 git clone https://github.com/karthikrshet/tokray && cd tokray && npm run demo
 ```
 
-Example output (from `npm run demo`):
+The share card `tokray wrapped` makes:
 
-```text
-🩻 tokray  3 sessions · Nov 20 · Claude Code, Codex CLI
-
-  Spent      $2.35  18 calls · 822.9k tokens
-  Wasted     $1.88  ████████████████░░░░ 80%  Grade F · On fire
-  Cache hit  57%
-
-Where it leaked
-  Prompt-cache misses            $1.09  2 findings
-  Oversized tool outputs         $0.47  2 findings
-  Repeated file reads            $0.21  2 findings
-  Premium model on simple tasks  $0.05  1 finding
-  Retry loops and error streaks  $0.05  1 finding
-  Bloated instruction files      $0.01  1 finding
-
-Top fixes (3 of 9)
-   1. [MEDIUM] 1 cache miss: cache expired after an idle gap  $0.55
-      shop · Claude Code · sess-main
-      ↳ call #9 re-wrote 107,000 tokens (idle 10 min)
-      Fix: The prompt cache lives about 5 minutes. Before a long break, run /compact …
-   2. [MEDIUM] 1 cache miss: instructions file edited mid-session  $0.55
-      ↳ call #8 re-wrote 95,000 tokens (CLAUDE.md)
-   3. [MEDIUM] Read package-lock.json returned 40,000 tokens  $0.37
-      ↳ call #2, carried by 7 later call(s)
-      Fix: This is a generated/vendored file. Block it: tokray fix --apply adds a Read deny rule …
-```
+<img src="assets/wrapped-example.png" width="600" alt="tokray wrapped card in white and orange: waste percentage, grade, biggest leak, spend, cache hit rate and tokens" />
 
 ## Dashboard
 
 `tokray dashboard` writes one self-contained HTML file: white and orange, built with React and
 [react-icons](https://react-icons.github.io/react-icons/), and it works offline. Filter findings by
-severity, search them, click a leak to focus on it, expand the evidence, print it, or copy your
-share text. The file carries a strict Content-Security-Policy and loads nothing from the network,
+severity, search them, click a leak or a session to drill in, see your weekly trend and savings,
+expand the evidence, print it, or copy your share text. The file carries a strict Content-Security-Policy and loads nothing from the network,
 so you can email it or attach it to an issue.
 
-<img src="assets/dashboard.png" width="860" alt="tokray dashboard: wasted $1.88 (80%), grade F, KPI cards for spend, cache hit, tokens and tool calls, a where-it-leaked bar list, model and project breakdowns, and filterable top fixes" />
+<img src="assets/demo-dashboard.gif" width="800" alt="Dashboard walkthrough: savings banner, weekly trend chart, clicking a leak to filter findings, expanding evidence, filtering by severity, searching, and clicking a session to drill in" />
 
 React is only a build-time dependency: the UI is pre-bundled into the package, so `npx tokray`
 still installs **zero** runtime dependencies.
+
+## Live status line (Claude Code)
+
+See cost and leaks while you work, not a week later:
+
+```text
+🩻 $1.24 · ctx 84k · cache 91% · ⚠ 2 leaks $0.31 · cache miss: idle 9 min
+```
+
+```bash
+npx tokray statusline --install          # this project (.claude/settings.json)
+npx tokray statusline --install --global # every project (~/.claude/settings.json)
+```
+
+It warns on the latest call: a cache miss and why, three failures in a row, or a huge tool output.
+It never replaces an existing status line unless you pass `--force`, and it backs up your settings first.
+
+## Did the fixes work? Before/after savings
+
+`tokray fix --apply` remembers the date. Every later scan compares waste before and after it:
+
+```text
+  ▼ Since Nov 24 (tokray fix --apply): waste 81% → 22%, saved ≈$0.30
+```
+
+Changed something by hand, like trimming `CLAUDE.md`? Mark it: `npx tokray mark "trimmed CLAUDE.md"`.
+Only a timestamp and your note are stored (`~/.tokray/state.json`). Every report also shows a
+**weekly trend**, so you can watch waste go down.
 
 ## What it finds
 
@@ -127,6 +133,8 @@ Details and formulas: [docs/detectors.md](docs/detectors.md).
 | `tokray fix` | A fix plan: automatic changes, a checklist, and a paste-ready rules block. Add `--apply` to write the automatic ones |
 | `tokray wrapped` | A 1200×630 SVG card plus share text. `--out card.svg`, `--handle @you` |
 | `tokray sessions` | Your most expensive sessions |
+| `tokray statusline` | Live one-line status for Claude Code (`--install`, `--global`, `--force`) |
+| `tokray mark [note]` | Remember a change so later scans show savings since then |
 | `tokray ci` | Fails a PR that bloats always-loaded agent instructions (see below) |
 | `tokray detectors` | What tokray looks for |
 
@@ -135,13 +143,14 @@ Details and formulas: [docs/detectors.md](docs/detectors.md).
 | Option | Default | |
 |---|---|---|
 | `--since` | `30d` | `7d`, `12h`, `2w`, `3m`, `all`, or a date like `2026-11-01` |
-| `--agent` | both | `claude` or `codex` |
+| `--agent` | all | `claude`, `codex`, `gemini` or `opencode` |
 | `--project` | all | Only sessions whose folder name or path matches |
 | `--currency` / `--rate` | `usd` | `--currency inr` uses a built-in rough rate (shown as `≈`); add `--rate 88.4` for an exact one |
 | `--json` / `--md` | terminal | Machine-readable JSON (versioned schema) or a markdown report for issues and PRs |
 | `--out` | stdout | Write the report or card to a file |
 | `--limit` / `--verbose` | `8` | How many findings to show / show all evidence |
 | `--claude-dir` / `--codex-dir` | `~/.claude/projects`, `~/.codex/sessions` | Point at other transcript folders. Also `TOKRAY_CLAUDE_DIR`, `TOKRAY_CODEX_DIR`, `CODEX_HOME` |
+| `--gemini-dir` / `--opencode-dir` | `~/.gemini/tmp`, `~/.local/share/opencode` | Also `TOKRAY_GEMINI_DIR`, `TOKRAY_OPENCODE_DIR`, `OPENCODE_DATA_DIR` |
 
 ### `tokray fix`
 
@@ -202,6 +211,20 @@ npx tokray ci --base origin/main --max-increase 10%
   code, file contents or paths.
 - Zero dependencies, so there is no supply chain to trust beyond Node itself.
 
+### Don't trust us, check it
+
+These guarantees are enforced by tests that run on every commit ([tests/trust.test.js](tests/trust.test.js)):
+
+- **No network, proven.** Every command runs with Node's networking disabled (`http`, `https`, `net`,
+  `tls`, `dns`, `fetch`, WebSocket). Any attempt to connect fails the build.
+- **No runtime dependencies, proven.** The build fails if `package.json` gains a dependency or any
+  shipped file imports something other than a `node:` built-in or a local file.
+- **Signed releases.** npm packages are published from GitHub Actions with
+  [provenance](https://docs.npmjs.com/generating-provenance-statements), linking each version to the
+  exact commit and workflow that built it. Check with `npm audit signatures`.
+- **Scanned.** CodeQL on every PR and an OpenSSF Scorecard for the repository's security practices.
+- **Small enough to read.** The whole CLI is ~2,000 lines of plain JavaScript in `src/`.
+
 More in [docs/privacy.md](docs/privacy.md).
 
 ## How costs are estimated
@@ -219,15 +242,21 @@ TOKRAY_PRICES=prices.json npx tokray
 
 Tool-result sizes are estimated at ~4 characters per token. Claude Code writes one log line per
 content block and repeats the usage on each, so tokray dedupes by message id; summing raw lines
-over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-it-works.md).
+over-counts cost. How every number is derived: [docs/how-it-works.md](docs/how-it-works.md). What is
+exact, what is estimated, and how to check tokray against your own bill: [docs/accuracy.md](docs/accuracy.md).
 
 ## Supported agents
 
-| Agent | Transcripts | Status |
+| Agent | Reads | Status |
 |---|---|---|
-| Claude Code | `~/.claude/projects/**/*.jsonl` | ✅ full (cache doctor, deny-rule fixes) |
+| Claude Code | `~/.claude/projects/**/*.jsonl` | ✅ full: cache doctor, deny-rule fixes, live status line |
 | OpenAI Codex CLI | `~/.codex/sessions/**/rollout-*.jsonl` | ✅ usage, reads, loops, instruction files |
-| Gemini CLI, OpenCode, Cursor | | 🛠 planned, PRs welcome |
+| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json` | 🧪 beta: usage, tools, `GEMINI.md`. Projects show as a hash (Gemini stores no folder path) |
+| OpenCode | `~/.local/share/opencode` (file storage, or `opencode.db` on Node 22.5+) | 🧪 beta: usage incl. cache, tools, project folders |
+| Cursor and others | | 🛠 planned, PRs welcome ([how](CONTRIBUTING.md#adding-an-agent)) |
+
+Beta parsers are built from the formats as documented by the community and tested on synthetic
+sessions. If yours looks wrong, please [open an issue](https://github.com/karthikrshet/tokray/issues/new?template=new_agent.yml).
 
 ## FAQ
 
@@ -248,8 +277,10 @@ and grew out of its `saarthi cost` command. Saarthi keeps sessions disciplined; 
 
 ## Roadmap
 
-- [ ] More agents: Gemini CLI, OpenCode, Cursor
-- [ ] `tokray watch`: live warnings while a session is running
+- [x] Gemini CLI and OpenCode (beta)
+- [x] Live status line in Claude Code
+- [x] Before/after savings and weekly trends
+- [ ] Cursor and more agents
 - [ ] Team memory: turn "you explained this in 14 sessions" into a saved note
 - [ ] Opt-in anonymous benchmark: which agent setups are most token-efficient
 

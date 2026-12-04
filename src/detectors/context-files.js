@@ -19,6 +19,14 @@ export const FILES_BY_AGENT = {
     project: ['AGENTS.md'],
     user: () => [path.join(process.env.CODEX_HOME || path.join(homeDir(), '.codex'), 'AGENTS.md')],
   },
+  'gemini-cli': {
+    project: ['GEMINI.md'],
+    user: () => [path.join(homeDir(), '.gemini', 'GEMINI.md')],
+  },
+  opencode: {
+    project: ['AGENTS.md'],
+    user: () => [path.join(homeDir(), '.config', 'opencode', 'AGENTS.md')],
+  },
 };
 
 /** Measure the always-loaded files for one agent in one project directory. */

@@ -1,6 +1,10 @@
 // Terminal formatting helpers. No dependencies; colors respect NO_COLOR and non-TTY output.
 
-const useColor = () => Boolean(process.stdout.isTTY) && !process.env.NO_COLOR && !process.env.TOKRAY_NO_COLOR;
+const useColor = () => {
+  if (process.env.NO_COLOR || process.env.TOKRAY_NO_COLOR) return false;
+  if (process.env.FORCE_COLOR && process.env.FORCE_COLOR !== '0') return true;
+  return Boolean(process.stdout.isTTY);
+};
 const wrap = (code) => (s) => (useColor() ? `\x1b[${code}m${s}\x1b[0m` : String(s));
 
 export const c = {
@@ -12,6 +16,7 @@ export const c = {
   blue: wrap('34'),
   magenta: wrap('35'),
   cyan: wrap('36'),
+  orange: wrap('38;5;208'),
 };
 
 const ANSI = /\x1b\[[0-9;]*m/g;

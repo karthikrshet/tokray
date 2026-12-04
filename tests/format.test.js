@@ -44,3 +44,17 @@ test('truncate() adds ellipsis only when needed', () => {
   assert.equal(truncate('short', 10), 'short');
   assert.equal(truncate('abcdefghij', 5), 'abcd…');
 });
+
+test('FORCE_COLOR turns colors on without a TTY; NO_COLOR wins', async () => {
+  const { c } = await import('../src/lib/format.js');
+  const saved = { f: process.env.FORCE_COLOR, n: process.env.NO_COLOR };
+  delete process.env.NO_COLOR;
+  process.env.FORCE_COLOR = '1';
+  assert.equal(c.red('x'), '\x1b[31mx\x1b[0m');
+  process.env.NO_COLOR = '1';
+  assert.equal(c.red('x'), 'x');
+  process.env.FORCE_COLOR = saved.f ?? '';
+  if (saved.f === undefined) delete process.env.FORCE_COLOR;
+  if (saved.n === undefined) delete process.env.NO_COLOR;
+  else process.env.NO_COLOR = saved.n;
+});

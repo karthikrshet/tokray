@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semver](https://semver.org).
 
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- **Live status line** for Claude Code: `tokray statusline` (`--install`, `--global`, `--force`) shows
+  cost, context size, cache hit rate, leaks, and warnings for the latest call.
+- **Before/after savings**: `fix --apply` and the new `tokray mark [note]` remember a date; reports show
+  waste before vs after and what it saved.
+- **Weekly trend** in the terminal, markdown, JSON and dashboard.
+- Dashboard: savings banner, weekly trend chart, click a session to drill into its findings.
+- **Gemini CLI** and **OpenCode** support (beta), including OpenCode SQLite via built-in `node:sqlite`.
+- **Trust checks** in CI: every command runs with networking disabled; the build fails on any runtime
+  dependency or non-built-in import; CodeQL and OpenSSF Scorecard.
+- Demo GIFs for the terminal and dashboard (`scripts/record-demo.mjs`), and `docs/accuracy.md`.
+- `FORCE_COLOR` support and brand-orange waste bars in the terminal.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

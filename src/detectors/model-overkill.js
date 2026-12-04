@@ -6,7 +6,7 @@ export const id = 'model-overkill';
 export const title = 'Premium model on simple tasks';
 export const description = 'Short sessions with little output and few tools that ran on a premium model.';
 
-const CHEAPER = { 'claude-code': 'claude-sonnet-4-5', codex: 'gpt-5-mini' };
+const CHEAPER = { 'claude-code': 'claude-sonnet-4-5', codex: 'gpt-5-mini', 'gemini-cli': 'gemini-2.5-flash' };
 
 export function detect(sessions, ctx) {
   const { overkillMaxOutput, overkillMaxTools, overkillMaxCalls } = ctx.thresholds;
@@ -17,7 +17,7 @@ export function detect(sessions, ctx) {
     if (!main.every((c) => priceEntry(c.model).tier === 'premium')) continue;
     const output = sum(main, (c) => c.output);
     if (output > overkillMaxOutput || s.tools.length > overkillMaxTools) continue;
-    const cheaper = CHEAPER[s.agent] || 'claude-sonnet-4-5';
+    const cheaper = CHEAPER[s.agent] || (/claude|opus/.test(main[0].model) ? 'claude-sonnet-4-5' : 'gpt-5-mini');
     const actual = sum(main, (c) => costOf(c, c.model));
     const alt = sum(main, (c) => costOf(c, cheaper));
     const usd = actual - alt;

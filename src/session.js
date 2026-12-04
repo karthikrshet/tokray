@@ -29,17 +29,17 @@ export function newSession(fields) {
 }
 
 const READ_TOOLS = new Set(['read', 'notebookread', 'view', 'read_file', 'open_file']);
-const EDIT_TOOLS = new Set(['edit', 'multiedit', 'write', 'notebookedit', 'apply_patch', 'str_replace_editor', 'write_file']);
-const SEARCH_TOOLS = new Set(['grep', 'glob', 'ls', 'search', 'find', 'list_dir']);
-const SHELL_TOOLS = new Set(['bash', 'shell', 'exec_command', 'local_shell', 'run_terminal_cmd']);
-const WEB_TOOLS = new Set(['webfetch', 'websearch', 'web_search', 'fetch']);
+const EDIT_TOOLS = new Set(['edit', 'multiedit', 'write', 'notebookedit', 'apply_patch', 'str_replace_editor', 'write_file', 'replace', 'patch']);
+const SEARCH_TOOLS = new Set(['grep', 'glob', 'ls', 'list', 'search', 'find', 'list_dir', 'list_directory', 'search_file_content', 'codesearch']);
+const SHELL_TOOLS = new Set(['bash', 'shell', 'exec_command', 'local_shell', 'run_terminal_cmd', 'run_shell_command']);
+const WEB_TOOLS = new Set(['webfetch', 'websearch', 'web_search', 'fetch', 'web_fetch', 'google_web_search']);
 
 /** Classify a tool call and pull out what it touched (file path, command, URL). */
 export function classifyTool(name, input) {
   const n = String(name || '').toLowerCase();
   const inp = input && typeof input === 'object' ? input : {};
-  if (READ_TOOLS.has(n)) return { kind: 'read', target: normPath(inp.file_path || inp.path || inp.notebook_path) };
-  if (EDIT_TOOLS.has(n)) return { kind: 'edit', target: normPath(inp.file_path || inp.path || inp.notebook_path || patchTarget(inp)) };
+  if (READ_TOOLS.has(n)) return { kind: 'read', target: normPath(filePathOf(inp)) };
+  if (EDIT_TOOLS.has(n)) return { kind: 'edit', target: normPath(filePathOf(inp) || patchTarget(inp)) };
   if (SEARCH_TOOLS.has(n)) return { kind: 'search', target: String(inp.pattern || inp.query || inp.path || '') };
   if (WEB_TOOLS.has(n)) return { kind: 'web', target: String(inp.url || inp.query || '') };
   if (SHELL_TOOLS.has(n)) {
@@ -73,6 +73,11 @@ export function shellReadTarget(cmd) {
     /^sed\s+-n\s+(['"])[^'"]*\1\s+(['"]?)([^\s'"]+)\2\s*$/.exec(s);
   if (!m) return null;
   return m[3] ?? m[2];
+}
+
+/** The file path argument, whatever the agent calls it. */
+function filePathOf(inp) {
+  return inp.file_path || inp.filePath || inp.absolute_path || inp.path || inp.notebook_path || '';
 }
 
 function patchTarget(inp) {

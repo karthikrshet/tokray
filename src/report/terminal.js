@@ -1,6 +1,6 @@
 // Human-readable terminal report.
 import { c, table, tokens, percent, bar, truncate } from '../lib/format.js';
-import { AGENT_LABEL, dateRange } from './shared.js';
+import { AGENT_LABEL, dateRange, shortDate } from './shared.js';
 
 const SEV = { high: (s) => c.red(s), medium: (s) => c.yellow(s), low: (s) => c.dim(s) };
 const GRADE_COLOR = { A: c.green, B: c.green, C: c.yellow, D: c.red, F: c.red };
@@ -19,9 +19,20 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
   const totalTokens = t.input + t.output + t.cacheWrite + t.cacheRead;
   const g = report.waste;
   out.push(`  ${c.dim('Spent    ')}  ${c.bold(money.fmt(t.usd))}  ${c.dim(`${t.calls} calls · ${tokens(totalTokens)} tokens`)}`);
-  out.push(`  ${c.dim('Wasted   ')}  ${c.bold(money.fmt(g.usd))}  ${bar(g.pct, 20)} ${c.bold(percent(g.pct))}  ${GRADE_COLOR[g.grade](`Grade ${g.grade} · ${g.label}`)}`);
+  out.push(`  ${c.dim('Wasted   ')}  ${c.bold(money.fmt(g.usd))}  ${c.orange(bar(g.pct, 20))} ${c.bold(percent(g.pct))}  ${GRADE_COLOR[g.grade](`Grade ${g.grade} · ${g.label}`)}`);
   out.push(`  ${c.dim('Cache hit')}  ${percent(t.cacheHitRate)}`);
   out.push('');
+  const sv = report.savings;
+  if (sv && sv.ready) {
+    const msg = sv.improved
+      ? `Since ${shortDate(sv.mark.at)} (${sv.mark.note}): waste ${percent(sv.before.pct)} → ${percent(sv.after.pct)}, saved ≈${money.fmt(sv.savedUsd)}`
+      : `Since ${shortDate(sv.mark.at)} (${sv.mark.note}): waste ${percent(sv.before.pct)} → ${percent(sv.after.pct)}, no savings yet`;
+    out.push(`  ${sv.improved ? c.green('▼') : c.yellow('▲')} ${c.bold(msg)}`);
+    out.push('');
+  } else if (sv && !sv.ready) {
+    out.push(c.dim(`  Savings tracking since ${shortDate(sv.mark.at)}: needs sessions ${sv.before ? 'after' : 'before'} that date (try --since 60d).`));
+    out.push('');
+  }
 
   const leaks = report.byDetector.filter((d) => d.count);
   if (leaks.length) {
@@ -46,6 +57,11 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
     out.push('');
   }
 
+  if (report.trend && report.trend.length > 1) {
+    out.push(c.bold('Weekly trend'));
+    out.push(indent(table(report.trend.slice(-8).map((w) => [`wk of ${shortDate(w.week)}`, money.fmt(w.usd), `${c.orange(bar(w.pct, 12))} ${percent(w.pct)} waste`, `grade ${w.grade}`]))));
+    out.push('');
+  }
   if (report.byModel.length > 1 || verbose) {
     out.push(c.bold('By model'));
     out.push(indent(table(report.byModel.map((m) => [m.key, money.fmt(m.usd), `${m.calls} calls`]))));

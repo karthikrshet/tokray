@@ -1,4 +1,4 @@
-export const AGENT_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI' };
+export const AGENT_LABEL = { 'claude-code': 'Claude Code', codex: 'Codex CLI', 'gemini-cli': 'Gemini CLI', opencode: 'OpenCode' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

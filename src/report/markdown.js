@@ -1,6 +1,6 @@
 // Markdown report: paste into an issue, a PR, or a team channel.
 import { tokens, percent } from '../lib/format.js';
-import { AGENT_LABEL, dateRange } from './shared.js';
+import { AGENT_LABEL, dateRange, shortDate } from './shared.js';
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|');
 
@@ -16,6 +16,19 @@ export function renderMarkdown(report, { money, limit = 10 } = {}) {
   lines.push('|---|---|---|---|---|---|');
   lines.push(`| ${money.fmt(t.usd)} | ${money.fmt(g.usd)} | ${percent(g.pct)} | **${g.grade}** · ${g.label} | ${percent(t.cacheHitRate)} | ${tokens(t.input + t.output + t.cacheRead + t.cacheWrite)} |`);
   lines.push('');
+  if (report.savings && report.savings.ready) {
+    const sv = report.savings;
+    lines.push(`**Since ${shortDate(sv.mark.at)} (${esc(sv.mark.note)}):** waste ${percent(sv.before.pct)} → ${percent(sv.after.pct)}, saved ≈${money.fmt(sv.savedUsd)}.`);
+    lines.push('');
+  }
+  if (report.trend && report.trend.length > 1) {
+    lines.push('### Weekly trend');
+    lines.push('');
+    lines.push('| Week of | Spent | Waste | Grade |');
+    lines.push('|---|---|---|---|');
+    for (const w of report.trend.slice(-8)) lines.push(`| ${shortDate(w.week)} | ${money.fmt(w.usd)} | ${percent(w.pct)} | ${w.grade} |`);
+    lines.push('');
+  }
   const shown = report.findings.slice(0, limit);
   if (shown.length) {
     lines.push('### Top fixes');
