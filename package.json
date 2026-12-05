@@ -1,6 +1,6 @@
 {
   "name": "tokray",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "X-ray your AI coding agent token spend. Finds wasted tokens in Claude Code, Codex, Gemini CLI and OpenCode sessions, explains prompt-cache misses, tracks savings, and shows it all in a live status line and an offline dashboard. Local, zero runtime dependencies.",
   "type": "module",
   "bin": {
