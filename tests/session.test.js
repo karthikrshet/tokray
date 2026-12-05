@@ -64,3 +64,19 @@ test('totals sums usage', () => {
   });
   assert.deepEqual(totals(s), { input: 2, output: 3, cacheWrite: 4, cacheRead: 5, calls: 2 });
 });
+
+test('clipSession drops calls and tools before the window and reindexes', async () => {
+  const { clipSession } = await import('../src/session.js');
+  const calls = [100, 200, 300, 400].map((ts, i) => ({ i, ts }));
+  const tools = [{ callIndex: 0 }, { callIndex: 2 }, { callIndex: 3 }];
+  const s = newSession({ calls, tools, compactions: [1, 3], start: 100 });
+  const c = clipSession(s, 250);
+  assert.deepEqual(c.calls.map((x) => [x.i, x.ts]), [[0, 300], [1, 400]]);
+  assert.deepEqual(c.tools.map((t) => t.callIndex), [0, 1]);
+  assert.deepEqual(c.compactions, [1]);
+  assert.equal(c.start, 300);
+  assert.equal(c.clippedCalls, 2);
+  assert.equal(clipSession(s, 50), s);
+  assert.equal(clipSession(s, 0), s);
+  assert.equal(clipSession(s, 999), null);
+});
