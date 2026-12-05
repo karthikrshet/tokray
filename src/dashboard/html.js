@@ -14,7 +14,9 @@ export function safeJson(value) {
 export function renderDashboard(report, { money, shareText = '', version = '' } = {}) {
   const js = fs.readFileSync(path.join(ASSETS, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(ASSETS, 'app.css'), 'utf8');
-  const currency = money ? { code: money.code, rate: money.rate, symbol: money.symbol, approximate: money.approx } : { code: 'usd', rate: 1, symbol: '$', approximate: false };
+  const currency = money
+    ? { code: money.code, rate: money.rate, symbol: money.symbol, approximate: money.approx, share: Boolean(money.share), total: report.totals.usd }
+    : { code: 'usd', rate: 1, symbol: '$', approximate: false, share: false };
   const data = { version, shareText, report: { ...report, currency } };
   const title = `tokray · ${(report.waste.pct * 100).toFixed(0)}% waste`;
   return `<!DOCTYPE html>
