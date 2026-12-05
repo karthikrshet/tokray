@@ -155,3 +155,33 @@ test('fix --apply sets the savings mark', () => {
   assert.match(r.stdout, /Marked today/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(h, '.tokray', 'state.json'), 'utf8')).marks.length, 1);
 });
+
+test('dollar output is labelled as API list price (#11)', () => {
+  const r = run(dirs());
+  assert.match(r.out, /at API list prices/);
+  assert.match(r.out, /not what a subscription costs/);
+});
+
+test('--plan subscription reports shares of usage instead of dollars (#11)', () => {
+  const r = run(['--plan', 'subscription', ...dirs()]);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /Usage/);
+  assert.match(r.out, /% of usage/);
+  assert.doesNotMatch(r.out, /\$\d/);
+  const j = JSON.parse(run(['scan', '--json', '--units', 'share', ...dirs()]).out);
+  assert.equal(j.plan, 'subscription');
+  assert.equal(j.currency.basis, 'share of usage');
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-plan-')), 'c.svg');
+  run(['wrapped', '--plan', 'subscription', '--out', out, ...dirs()]);
+  assert.doesNotMatch(fs.readFileSync(out, 'utf8'), /\$\d/);
+  assert.equal(run(['--plan', 'free-lunch', ...dirs()]).code, 1);
+});
+
+test('suggests --plan subscription when Claude Code uses a claude.ai login (#11)', () => {
+  const h = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-oauth-'));
+  fs.writeFileSync(path.join(h, '.claude.json'), JSON.stringify({ oauthAccount: { emailAddress: 'x@y.z' } }));
+  const env = { ...process.env, NO_COLOR: '1', TOKRAY_HOME: h };
+  delete env.ANTHROPIC_API_KEY;
+  const r = spawnSync(process.execPath, [BIN, ...dirs()], { encoding: 'utf8', env });
+  assert.match(r.stdout, /Add --plan subscription/);
+});
