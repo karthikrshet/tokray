@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseClaudeFile } from './parsers/claude.js';
 import { runDetectors } from './detectors/index.js';
-import { explain } from './detectors/cache-breaks.js';
+import { explain, ttlBefore } from './detectors/cache-breaks.js';
 import { costOf } from './lib/pricing.js';
 import { tokens } from './lib/format.js';
 import { readText, homeDir } from './lib/fsutil.js';
@@ -47,8 +47,8 @@ function latestAlert(s, main) {
     const cur = main[main.length - 1];
     const prevContext = prev.cacheRead + prev.cacheWrite + prev.input;
     if (prevContext >= 2000 && (cur.cacheWrite || cur.input) >= 2000 && cur.cacheRead < 0.2 * prevContext && !s.compactions.includes(cur.i)) {
-      const r = explain(s, prev, cur);
-      return `cache miss: ${r.code === 'expired' ? r.note : r.code.replace('-', ' ')}`;
+      const r = explain(s, prev, cur, ttlBefore(s, prev));
+      return `cache miss: ${r.code === 'expired' ? r.note.split(',')[0] : r.code.replace('-', ' ')}`;
     }
   }
   const recent = s.tools.slice(-3);
