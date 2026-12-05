@@ -48,7 +48,8 @@ export function App({ data }) {
       <footer className="footer">
         <span>
           <LuShieldCheck size={16} aria-hidden="true" /> Generated locally by tokray {version}. Nothing left your machine.
-          {report.currency?.approximate ? ` Currency at an approximate rate of ${report.currency.rate}/USD.` : ''} Costs are list-price estimates.
+          {report.currency?.approximate ? ` Currency at an approximate rate of ${report.currency.rate}/USD.` : ''}
+          {report.currency?.share ? ' Amounts are shares of usage, weighted by API list price.' : ' Dollar amounts are API list-price estimates, not subscription costs.'}
         </span>
         <span>
           <a href="https://github.com/karthikrshet/tokray" target="_blank" rel="noreferrer">

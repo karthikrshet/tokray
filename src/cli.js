@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, parseSince } from './lib/args.js';
-import { makeMoney } from './lib/currency.js';
+import { makeMoney, makeShare, PLANS } from './lib/currency.js';
+import { detectPlan } from './lib/plan.js';
 import { c, log, table, truncate } from './lib/format.js';
 import { writeFile } from './lib/fsutil.js';
 import { loadSessions } from './parsers/index.js';
@@ -45,6 +46,7 @@ ${c.bold('Options')}
   --project <p>      Only sessions whose folder matches
   --currency <c>     usd, inr, eur, gbp, jpy, … (default usd)
   --rate <n>         Exchange rate per USD (exact instead of built-in ≈)
+  --plan <p>         api (dollars at API list price) | subscription (share of usage)
   --limit <n>        Findings to show (default 8)
   --json | --md      Machine-readable or markdown output
   --out <file>       Write the report/card to a file
@@ -81,11 +83,22 @@ export async function main(argv) {
 function load(args) {
   const since = parseSince(args.since);
   const { sessions, scanned } = loadSessions({ since, agent: args.agent, project: args.project, claudeDir: args.claudeDir, codexDir: args.codexDir, geminiDir: args.geminiDir, opencodeDir: args.opencodeDir });
-  const money = makeMoney({ currency: args.currency, rate: args.rate });
   const report = analyze(sessions);
+  const plan = resolvePlan(args);
+  const money = plan === 'subscription' ? makeShare(report.totals.usd) : makeMoney({ currency: args.currency, rate: args.rate });
+  report.plan = plan;
+  report.planHint = !args.plan && plan === 'api' && detectPlan() === 'subscription';
   report.trend = weeklyTrend(sessions);
   report.savings = savingsSince(sessions, latestMark(readState()));
   return { sessions, scanned, money, report };
+}
+
+function resolvePlan(args) {
+  const raw = args.plan ?? (args.units === 'share' || args.units === 'tokens' ? 'subscription' : undefined) ?? process.env.TOKRAY_PLAN;
+  if (raw === undefined || raw === true) return 'api';
+  const plan = String(raw).toLowerCase();
+  if (!PLANS.includes(plan)) throw new Error(`Unknown --plan "${raw}". Use: api, subscription.`);
+  return plan;
 }
 
 function explainEmpty(scanned) {
@@ -229,7 +242,7 @@ function statusline(args) {
     console.log('Set it up with: npx tokray statusline --install   (add --global for all projects)');
     return 0;
   }
-  const money = makeMoney({ currency: args.currency, rate: args.rate });
+  const money = resolvePlan(args) === 'subscription' ? { fmt: () => '' } : makeMoney({ currency: args.currency, rate: args.rate });
   const color = !process.env.NO_COLOR && args.color !== false;
   try {
     console.log(statusLine(payload, { color, money: money.fmt }));

@@ -96,3 +96,21 @@ test('loadSessions reports missing directories instead of failing', () => {
   assert.equal(r.sessions.length, 0);
   assert.ok(r.scanned.every((x) => x.found === false));
 });
+
+test('--since counts only calls inside the window, not whole sessions (#9)', () => {
+  const opts = { claudeDir: fx.claudeDir, codexDir: fx.codexDir };
+  // the main fixture session runs 09:00–09:13 on Nov 20; cut it at 09:03
+  const since = Date.parse('2026-11-20T09:03:00Z');
+  const all = loadSessions(opts).sessions.find((s) => s.id === 'sess-main');
+  const cut = loadSessions({ ...opts, since }).sessions.find((s) => s.id === 'sess-main');
+  assert.ok(cut.calls.length < all.calls.length);
+  assert.ok(cut.calls.every((c) => !c.ts || c.ts >= since));
+  assert.ok(cut.start >= since);
+  assert.ok(cut.tools.every((t) => t.callIndex >= 0 && t.callIndex < cut.calls.length));
+});
+
+test('claude: reads 1-hour cache writes from usage.cache_creation (#10)', () => {
+  const s = parseClaudeRows([{ type: 'assistant', message: { id: 'a', model: 'claude-sonnet-4-5', usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 700, cache_creation: { ephemeral_5m_input_tokens: 35, ephemeral_1h_input_tokens: 665 } } } }]);
+  assert.equal(s.calls[0].cacheWrite, 700);
+  assert.equal(s.calls[0].cacheWrite1h, 665);
+});

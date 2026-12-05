@@ -18,7 +18,8 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
   }
   const totalTokens = t.input + t.output + t.cacheWrite + t.cacheRead;
   const g = report.waste;
-  out.push(`  ${c.dim('Spent    ')}  ${c.bold(money.fmt(t.usd))}  ${c.dim(`${t.calls} calls · ${tokens(totalTokens)} tokens`)}`);
+  if (money.share) out.push(`  ${c.dim('Usage    ')}  ${c.bold(`${tokens(totalTokens)} tokens`)}  ${c.dim(`${t.calls} calls · subscription plan: amounts are shares of your usage`)}`);
+  else out.push(`  ${c.dim('Spent    ')}  ${c.bold(money.fmt(t.usd))}  ${c.dim(`at API list prices · ${t.calls} calls · ${tokens(totalTokens)} tokens`)}`);
   out.push(`  ${c.dim('Wasted   ')}  ${c.bold(money.fmt(g.usd))}  ${c.orange(bar(g.pct, 20))} ${c.bold(percent(g.pct))}  ${GRADE_COLOR[g.grade](`Grade ${g.grade} · ${g.label}`)}`);
   out.push(`  ${c.dim('Cache hit')}  ${percent(t.cacheHitRate)}`);
   out.push('');
@@ -74,7 +75,14 @@ export function renderTerminal(report, { money, limit = 8, verbose = false } = {
   }
   const fixable = report.findings.filter((f) => f.fixId).length;
   out.push(c.dim(`Next: ${fixable ? `\`tokray fix\` (${fixable} auto-fixable) · ` : ''}\`tokray wrapped\` for a shareable card · \`tokray --help\``));
-  out.push(c.dim(`Costs are list-price estimates${money.approx ? ` at ≈${money.rate} ${money.code.toUpperCase()}/USD` : ''}. Nothing left this machine.`));
+  if (report.planHint) out.push(c.dim('On a Claude subscription? Add --plan subscription to see share of usage instead of API-price dollars.'));
+  out.push(
+    c.dim(
+      money.share
+        ? 'Shares are weighted by API list price so expensive tokens count more. Nothing left this machine.'
+        : `Dollar amounts are API list-price estimates, not what a subscription costs${money.approx ? `; ≈${money.rate} ${money.code.toUpperCase()}/USD` : ''}. Nothing left this machine.`,
+    ),
+  );
   return out.join('\n');
 }
 

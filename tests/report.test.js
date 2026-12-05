@@ -42,7 +42,7 @@ test('terminal report respects --limit and handles empty input', () => {
 test('markdown report has tables and escapes pipes', () => {
   const md = renderMarkdown(report, { money });
   assert.match(md, /^## 🩻 tokray report/);
-  assert.match(md, /\| Spent \| Wasted \|/);
+  assert.match(md, /\| Spent \(API list price\) \| Wasted \|/);
   assert.match(md, /### Top fixes/);
   const r2 = { ...report, findings: [{ ...report.findings[0], title: 'a|b' }] };
   assert.match(renderMarkdown(r2, { money }), /a\\\|b/);

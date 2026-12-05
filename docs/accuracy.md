@@ -5,7 +5,7 @@ tokray reports two kinds of numbers. They deserve different amounts of trust.
 | Number | Source | Accuracy |
 |---|---|---|
 | Token counts per call (input, output, cache write, cache read) | Copied from the usage your agent logged for each API response | **Exact**, after de-duplication (see below) |
-| Spend | Token counts × public list prices | **Estimate.** Off if you have discounts, batch pricing, a subscription, or a model priced differently than `src/lib/pricing.js` |
+| Spend | Token counts × public API list prices (1-hour cache writes at 2× input, 5-minute at 1.25×) | **Estimate.** Off if you have discounts, batch pricing, or a model priced differently than `src/lib/pricing.js`. On a subscription, use `--plan subscription` to see shares of usage instead |
 | Tool-result size | Characters ÷ 4 | **Estimate**, usually within ±25% for code and English |
 | Waste per finding | Formulas in [detectors.md](detectors.md) | **Estimate** of what a better-scoped call would have cost. Treat it as a ranking of what to fix first, not an invoice |
 
@@ -18,6 +18,10 @@ tokray reports two kinds of numbers. They deserve different amounts of trust.
   twice. tokray splits cached tokens out and skips repeated events.
 - **Gemini CLI** reports `cached` inside `input`, and `thoughts` separately. tokray treats cached as
   cache reads and bills thoughts as output.
+- **1-hour cache.** Claude Code logs `cache_creation.ephemeral_1h_input_tokens`. tokray prices those writes
+  at the 1-hour rate and uses a 1-hour TTL when deciding whether an idle gap explains a cache miss.
+- **Time windows.** `--since` counts only calls inside the window, so a session resumed today does not
+  pull months of older calls into the report.
 - **Subagents** (Claude `isSidechain`, OpenCode child sessions) are counted in spend but kept out of
   the cache doctor, because they have their own cache.
 

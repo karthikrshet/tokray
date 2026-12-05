@@ -57,3 +57,11 @@ test('card icons come from react-icons and render white/orange', () => {
   assert.match(svg, /stop-color="#fff7ed"/);
   assert.match(svg, /stroke="#ea580c"/);
 });
+
+test('dashboard data carries share mode for subscription users (#11)', async () => {
+  const { makeShare } = await import('../src/lib/currency.js');
+  const html = renderDashboard(report, { money: makeShare(report.totals.usd) });
+  const data = JSON.parse(/<script type="application\/json" id="tokray-data">([\s\S]*?)<\/script>/.exec(html)[1]);
+  assert.equal(data.report.currency.share, true);
+  assert.ok(data.report.currency.total > 0);
+});

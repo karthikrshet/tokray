@@ -58,11 +58,16 @@ function tierOf(id) {
 
 export const priceFor = (model) => priceEntry(model).price;
 
-/** USD cost of one call's usage. */
+/** Anthropic bills 1-hour cache writes at 2× the input price (5-minute writes at 1.25×). */
+export const cacheWrite1hPrice = (model) => priceFor(model)[0] * 2;
+
+/** USD cost of one call's usage. `cacheWrite1h` is the part of `cacheWrite` that went to the 1h cache. */
 export function costOf(usage, model) {
   const [pi, po, pw, pr] = priceFor(model);
   const u = usage || {};
-  return ((u.input || 0) * pi + (u.output || 0) * po + (u.cacheWrite || 0) * pw + (u.cacheRead || 0) * pr) / 1e6;
+  const w1h = Math.min(u.cacheWrite1h || 0, u.cacheWrite || 0);
+  const w5m = (u.cacheWrite || 0) - w1h;
+  return ((u.input || 0) * pi + (u.output || 0) * po + w5m * pw + w1h * pi * 2 + (u.cacheRead || 0) * pr) / 1e6;
 }
 
 /** USD for re-sending `tokens` of context `times` more calls (cache reads), plus one cache write. */

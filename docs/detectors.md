@@ -55,11 +55,12 @@ Reason, checked in order:
 |---|---|
 | `model-switch` | The model changed between the two calls |
 | `instructions-edited` | An edit to `CLAUDE.md`, `AGENTS.md`, `.claude/settings*.json`, `.claude/rules/…`, `.mcp.json` happened in between |
-| `expired` | More than 5 minutes passed (default prompt-cache TTL) |
+| `expired` | More time passed than the cache TTL: 1 hour if the session's latest cache write went to the 1-hour cache (`ephemeral_1h_input_tokens`), otherwise 5 minutes |
 | `prefix-changed` | None of the above: tools, MCP servers or a dynamic value early in the prompt changed |
 
-Waste: `min(rebuilt, previousContext) × (cacheWritePrice − cacheReadPrice)` (input price for
-providers without a cache-write price).
+Waste: `min(rebuilt, previousContext) × (cacheWritePrice − cacheReadPrice)`, using the 1-hour write
+price (2× input) when the rebuild went mostly to the 1-hour cache, and the input price for providers
+without a cache-write price.
 
 ## context-files
 

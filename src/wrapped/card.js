@@ -32,8 +32,8 @@ export function renderCard(report, { money, handle = '' } = {}) {
   const agents = report.byAgent.map((a) => AGENT_LABEL[a.key] || a.key).join(' + ') || 'AI agents';
   const leak = report.topLeak ? `Biggest leak: ${report.topLeak.title.toLowerCase()} (${money.fmt(report.topLeak.usd)})` : 'No leaks found';
   const tiles = [
-    ['wallet', 'Spent', money.fmt(t.usd)],
-    ['flame', 'Wasted', money.fmt(g.usd)],
+    money.share ? ['wallet', 'Calls', t.calls.toLocaleString('en-US')] : ['wallet', 'Spent*', money.fmt(t.usd)],
+    ['flame', 'Wasted', money.share ? percent(g.pct) : money.fmt(g.usd)],
     ['database', 'Cache hit', percent(t.cacheHitRate)],
     ['layers', 'Tokens', tokens(t.input + t.output + t.cacheRead + t.cacheWrite)],
   ];
@@ -54,7 +54,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvet
 .head{font-size:56px;font-weight:800}.label{font-size:18px;font-weight:650;fill:#78716c;text-transform:uppercase;letter-spacing:2px}
 .value{font-size:38px;font-weight:750}.leak{font-size:24px;fill:#9a3412}.foot{font-size:22px;fill:#78716c}
 .cmd{font-size:22px;font-weight:700;fill:#c2410c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.grade{font-size:62px;font-weight:800;fill:#ffffff}
+.grade{font-size:62px;font-weight:800;fill:#ffffff}.note{font-size:16px;fill:#a8a29e}
 </style>
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
@@ -70,6 +70,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvet
 ${tileSvg}
 ${icon('terminal', 60, 554, 24, '#ea580c')}<text x="94" y="574" class="foot">X-ray your own agents:</text><text x="342" y="574" class="cmd">npx tokray</text>
 <text x="1140" y="574" text-anchor="end" class="foot">${xml(handle)}</text>
+${money.share ? '' : '<text x="1140" y="608" text-anchor="end" class="note">*at API list prices</text>'}
 </svg>
 `;
 }
@@ -78,5 +79,6 @@ export function shareText(report, { money } = {}) {
   const t = report.totals;
   if (!t.calls) return 'Just ran npx tokray on my AI coding agents. Try it on yours.';
   const leak = report.topLeak ? ` Biggest leak: ${report.topLeak.title.toLowerCase()}.` : '';
-  return `🩻 I X-rayed my AI coding agents: ${money.fmt(t.usd)} spent, ${percent(report.waste.pct)} wasted (grade ${report.waste.grade}).${leak}\n\nCheck yours: npx tokray`;
+  const spend = money.share ? `${t.calls.toLocaleString('en-US')} calls` : `${money.fmt(t.usd)} spent at API prices`;
+  return `🩻 I X-rayed my AI coding agents: ${spend}, ${percent(report.waste.pct)} wasted (grade ${report.waste.grade}).${leak}\n\nCheck yours: npx tokray`;
 }

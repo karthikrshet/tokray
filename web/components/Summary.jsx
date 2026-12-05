@@ -28,7 +28,11 @@ export function Summary({ report, money }) {
           {report.topLeak ? ` · biggest leak: ${report.topLeak.title.toLowerCase()}` : ''}
         </p>
       </div>
-      <Kpi icon={LuWallet} label="Spent" value={money(t.usd)} hint={`${t.calls.toLocaleString('en-US')} model calls`} />
+      {report.currency?.share ? (
+        <Kpi icon={LuWallet} label="Model calls" value={t.calls.toLocaleString('en-US')} hint="subscription plan: amounts are shares of usage" />
+      ) : (
+        <Kpi icon={LuWallet} label="Spent" value={money(t.usd)} hint={`at API list prices · ${t.calls.toLocaleString('en-US')} calls`} />
+      )}
       <Kpi icon={LuDatabase} label="Cache hit" value={percent(t.cacheHitRate)} hint="share of input read from cache" />
       <Kpi icon={LuLayers} label="Tokens" value={tokens(allTokens)} hint={`${tokens(t.output)} output`} />
       <Kpi icon={LuActivity} label="Tool calls" value={t.tools.toLocaleString('en-US')} hint={`${t.sessions} sessions`} />

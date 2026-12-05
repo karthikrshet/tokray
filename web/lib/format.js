@@ -2,6 +2,12 @@
 
 export function makeMoney(currency) {
   const c = currency || { code: 'usd', rate: 1, symbol: '$', approximate: false };
+  if (c.share) {
+    return (usd) => {
+      const pct = c.total > 0 ? ((Number(usd) || 0) / c.total) * 100 : 0;
+      return `${pct >= 10 || pct === 0 ? pct.toFixed(0) : pct.toFixed(1)}% of usage`;
+    };
+  }
   const symbol = c.symbol || '$';
   return (usd) => {
     const v = (Number(usd) || 0) * (c.rate || 1);

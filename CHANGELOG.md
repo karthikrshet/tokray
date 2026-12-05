@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semver](https://semver.org).
 
+## [0.2.1] - 2026-12-05
+
+### Fixed
+
+- `--since` now counts only calls inside the window. Long-running or resumed sessions no longer pull
+  months of older calls into short windows. ([#9](https://github.com/karthikrshet/tokray/issues/9))
+- Cache doctor respects Claude Code's **1-hour prompt cache**: 1h writes are priced at 2× input, and idle
+  gaps under an hour are no longer blamed on cache expiry in 1h sessions. ([#10](https://github.com/karthikrshet/tokray/issues/10))
+- Dollar amounts are now clearly labelled as **API list prices** in the terminal, markdown, dashboard and
+  card. ([#11](https://github.com/karthikrshet/tokray/issues/11))
+
+### Added
+
+- `--plan subscription` (also `--units share`, `TOKRAY_PLAN`): shows every amount as a share of usage
+  instead of dollars, for Claude / ChatGPT plan users. tokray suggests it when it sees a claude.ai login. ([#11](https://github.com/karthikrshet/tokray/issues/11))
+
+Thanks to [@skalra90](https://github.com/skalra90) for all three reports.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

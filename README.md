@@ -145,6 +145,7 @@ Details and formulas: [docs/detectors.md](docs/detectors.md).
 | `--since` | `30d` | `7d`, `12h`, `2w`, `3m`, `all`, or a date like `2026-11-01` |
 | `--agent` | all | `claude`, `codex`, `gemini` or `opencode` |
 | `--project` | all | Only sessions whose folder name or path matches |
+| `--plan` | `api` | `subscription` shows every amount as a share of your usage instead of API-price dollars (for Claude / ChatGPT plan users). Also `TOKRAY_PLAN` |
 | `--currency` / `--rate` | `usd` | `--currency inr` uses a built-in rough rate (shown as `≈`); add `--rate 88.4` for an exact one |
 | `--json` / `--md` | terminal | Machine-readable JSON (versioned schema) or a markdown report for issues and PRs |
 | `--out` | stdout | Write the report or card to a file |
@@ -229,8 +230,8 @@ More in [docs/privacy.md](docs/privacy.md).
 
 ## How costs are estimated
 
-Costs use public list prices per million tokens for input, output, cache writes and cache reads,
-matched by model family (Opus, Sonnet, Haiku, GPT-5, Gemini, …). They are **estimates for finding
+Costs use public **API list prices** per million tokens for input, output, cache writes (5-minute
+and 1-hour rates) and cache reads, matched by model family (Opus, Sonnet, Haiku, GPT-5, Gemini, …). They are **estimates for finding
 waste**, not a bill: subscriptions, discounts and batch pricing are not modelled.
 
 Override any price with a JSON file:
@@ -269,8 +270,10 @@ number depends on your habits and project. Run it and post your grade.
 re-sent on every following call until the conversation is compacted. A 40k-token file read early in a
 50-call session is paid for 50 times (mostly at the cheaper cache-read price).
 
-**Does it work with a Claude or ChatGPT subscription?** Yes. You may not pay per token, but waste still
-burns through your usage limits and makes sessions slower. The dollar figures show the relative size.
+**Does it work with a Claude or ChatGPT subscription?** Yes. You don't pay per token, but waste still
+burns through your usage limits. Run `npx tokray --plan subscription` and every amount is shown as a
+share of your usage ("14% of usage") instead of API-price dollars. tokray suggests this when it sees a
+claude.ai login.
 
 **How does it relate to Saarthi?** tokray was built with [Saarthi](https://github.com/karthikrshet/saarthi)
 and grew out of its `saarthi cost` command. Saarthi keeps sessions disciplined; tokray shows what they cost.

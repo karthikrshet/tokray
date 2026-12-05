@@ -24,3 +24,13 @@ test('unknown currency without a rate throws a helpful error', () => {
   assert.throws(() => makeMoney({ currency: 'xyz' }), /--rate/);
   assert.equal(makeMoney({ currency: 'xyz', rate: 2 }).fmt(1), 'XYZ 2.00');
 });
+
+test('makeShare shows amounts as share of usage (#11)', async () => {
+  const { makeShare } = await import('../src/lib/currency.js');
+  const m = makeShare(10);
+  assert.equal(m.share, true);
+  assert.equal(m.fmt(2.5), '25% of usage');
+  assert.equal(m.fmt(0.05), '0.5% of usage');
+  assert.equal(makeShare(0).fmt(1), '0% of usage');
+  assert.equal(makeMoney().basis, 'API list price');
+});
