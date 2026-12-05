@@ -153,3 +153,22 @@ test('shortPath handles Windows paths and sibling folders', () => {
   assert.equal(shortPath('/p-other/a.js', '/p'), '/p-other/a.js');
   assert.equal(shortPath('/p/a.js', '/p/'), 'a.js');
 });
+
+test('cache doctor uses the 1-hour TTL when the session wrote to the 1h cache (#10)', async () => {
+  const { ttlBefore } = await import('../src/detectors/cache-breaks.js');
+  const call = (i, ts, cacheWrite, cacheRead, cacheWrite1h = 0) => ({ i, ts, model: 'claude-sonnet-4-5', input: 5, output: 50, cacheWrite, cacheRead, cacheWrite1h, sidechain: false });
+  const t0 = Date.parse('2026-11-20T09:00:00Z');
+  // 20-minute idle gap, then a full rebuild
+  const mk = (oneHour) =>
+    newSession({ calls: [call(0, t0, 50000, 0, oneHour ? 50000 : 0), call(1, t0 + 30e3, 500, 50000, oneHour ? 500 : 0), call(2, t0 + 30e3 + 20 * 60e3, 51000, 0, oneHour ? 51000 : 0)] });
+  const s5 = mk(false);
+  const s1h = mk(true);
+  assert.equal(ttlBefore(s5, s5.calls[1]), 300);
+  assert.equal(ttlBefore(s1h, s1h.calls[1]), 3600);
+  const r5 = runDetectors([s5], { only: ['cache-breaks'] });
+  const r1h = runDetectors([s1h], { only: ['cache-breaks'] });
+  assert.equal(r5[0].meta.reason, 'expired');
+  assert.match(r5[0].evidence[0], /idle 20 min, 5m cache/);
+  // a 20-minute gap does not expire a 1-hour cache, so it is not blamed on idling
+  assert.notEqual(r1h[0].meta.reason, 'expired');
+});

@@ -57,3 +57,14 @@ test('broken TOKRAY_PRICES file gives a clear error', () => {
   resetPriceOverrides();
   assert.throws(() => priceFor('x'), /TOKRAY_PRICES/);
 });
+
+test('1-hour cache writes are priced at 2× input (#10)', () => {
+  const m = 'claude-sonnet-4-5';
+  const fiveMin = costOf({ cacheWrite: 1e6 }, m);
+  const oneHour = costOf({ cacheWrite: 1e6, cacheWrite1h: 1e6 }, m);
+  const mixed = costOf({ cacheWrite: 1e6, cacheWrite1h: 4e5 }, m);
+  assert.equal(fiveMin, 3.75);
+  assert.equal(oneHour, 6);
+  assert.equal(Number(mixed.toFixed(4)), 0.6 * 3.75 + 0.4 * 6);
+  assert.equal(costOf({ cacheWrite: 10, cacheWrite1h: 99 }, m), costOf({ cacheWrite: 10, cacheWrite1h: 10 }, m));
+});

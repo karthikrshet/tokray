@@ -108,3 +108,9 @@ test('--since counts only calls inside the window, not whole sessions (#9)', () 
   assert.ok(cut.start >= since);
   assert.ok(cut.tools.every((t) => t.callIndex >= 0 && t.callIndex < cut.calls.length));
 });
+
+test('claude: reads 1-hour cache writes from usage.cache_creation (#10)', () => {
+  const s = parseClaudeRows([{ type: 'assistant', message: { id: 'a', model: 'claude-sonnet-4-5', usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 700, cache_creation: { ephemeral_5m_input_tokens: 35, ephemeral_1h_input_tokens: 665 } } } }]);
+  assert.equal(s.calls[0].cacheWrite, 700);
+  assert.equal(s.calls[0].cacheWrite1h, 665);
+});
