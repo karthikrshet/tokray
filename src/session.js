@@ -124,3 +124,20 @@ export function modelAt(session, callIndex) {
   const c = session.calls[Math.min(Math.max(0, callIndex), session.calls.length - 1)];
   return c ? c.model : 'unknown';
 }
+
+/**
+ * Drop calls (and the tools they issued) that happened before `since`, so a long-running or resumed
+ * session only contributes what it did inside the time window. Calls without a timestamp are kept.
+ * Returns the same object when nothing is cut, null when nothing is left.
+ */
+export function clipSession(session, since) {
+  if (!since) return session;
+  const first = session.calls.findIndex((c) => !c.ts || c.ts >= since);
+  if (first === -1) return null;
+  if (first === 0) return session;
+  const calls = session.calls.slice(first).map((c) => ({ ...c, i: c.i - first }));
+  const tools = session.tools.filter((t) => t.callIndex >= first).map((t) => ({ ...t, callIndex: t.callIndex - first }));
+  const compactions = session.compactions.filter((ci) => ci >= first).map((ci) => ci - first);
+  const start = calls.find((c) => c.ts)?.ts || since;
+  return { ...session, calls, tools, compactions, start, clippedCalls: first };
+}
