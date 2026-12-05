@@ -5,6 +5,7 @@ import { parseClaudeFile } from './claude.js';
 import { parseCodexFile } from './codex.js';
 import { parseGeminiFile } from './gemini.js';
 import { listOpencodeSessions, parseOpencodeItem } from './opencode.js';
+import { clipSession } from '../session.js';
 
 /** Each source lists items ({path, mtime}) under its folder and parses one item into sessions. */
 const fileSource = (match, parse) => ({
@@ -70,9 +71,12 @@ export function loadSessions(opts = {}) {
     const items = found ? src.list(dir).filter((it) => it.mtime >= since) : [];
     scanned.push({ agent, label: src.label, dir, found, files: items.length, beta: Boolean(src.beta) });
     for (const it of items) {
-      for (const s of src.parse(it)) {
+      for (const parsed of src.parse(it)) {
+        if (!parsed || !parsed.calls.length) continue;
+        if (parsed.end && parsed.end < since) continue;
+        // Only count calls inside the window (a session resumed today may have started months ago).
+        const s = clipSession(parsed, since);
         if (!s || !s.calls.length) continue;
-        if (s.end && s.end < since) continue;
         if (opts.project && !matchesProject(s, opts.project)) continue;
         sessions.push(s);
       }
