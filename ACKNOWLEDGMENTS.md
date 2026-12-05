@@ -23,6 +23,7 @@ Saarthi is © Karthik Rajesh Shet, MIT licensed.
 | | Role |
 |---|---|
 | [Karthik Rajesh Shet](https://github.com/karthikrshet) | Creator and maintainer |
+| [Sukhpreet Singh Kalra](https://github.com/skalra90) | Bug reports: `--since` windows, 1-hour cache, subscription pricing ([#9](https://github.com/karthikrshet/tokray/issues/9), [#10](https://github.com/karthikrshet/tokray/issues/10), [#11](https://github.com/karthikrshet/tokray/issues/11)) |
 | Claude (Anthropic) | Co-author on part of the commit history, marked with `Co-Authored-By` trailers |
 
 Want to be listed here? Send a PR: see [CONTRIBUTING.md](CONTRIBUTING.md).
