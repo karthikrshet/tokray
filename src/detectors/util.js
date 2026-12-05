@@ -6,7 +6,7 @@ export const DEFAULT_THRESHOLDS = {
   retryMin: 3, // identical tool calls in a session before we call it a loop
   errorStreakMin: 3, // consecutive failing tool calls
   cacheMinTokens: 2000, // ignore cache rebuilds smaller than this
-  cacheTtlSeconds: 300, // Anthropic default prompt-cache TTL is 5 minutes
+  cacheTtlSeconds: 300, // default prompt-cache TTL; 1h is detected per session from 1h cache writes
   contextBudgetTokens: 2500, // always-loaded instruction files above this cost on every call
   overkillMaxOutput: 3000, // premium-model sessions this small could use a cheaper model
   overkillMaxTools: 2,

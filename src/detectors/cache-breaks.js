@@ -1,6 +1,6 @@
 // Cache doctor: finds calls where the prompt cache was thrown away and the whole context was
 // re-written at full price, and explains why.
-import { priceFor } from '../lib/pricing.js';
+import { priceFor, cacheWrite1hPrice } from '../lib/pricing.js';
 import { severity, sessionRef, isInstructionFile, shortPath } from './util.js';
 
 export const id = 'cache-breaks';
@@ -10,7 +10,7 @@ export const description = 'Calls that rebuilt the whole context instead of read
 export const REASONS = {
   expired: {
     label: 'cache expired after an idle gap',
-    fix: 'The prompt cache lives about 5 minutes. Before a long break, run /compact (or /clear and start fresh) so the next call rebuilds a small context instead of the whole session.',
+    fix: 'The prompt cache expired during the break (5 minutes by default, 1 hour when Claude Code uses the extended cache). Before a longer break, run /compact (or /clear and start fresh) so the next call rebuilds a small context instead of the whole session.',
   },
   'instructions-edited': {
     label: 'instructions file edited mid-session',
@@ -40,9 +40,10 @@ export function detect(sessions, ctx) {
       const rebuilt = cur.cacheWrite || cur.input;
       if (prevContext < cacheMinTokens || rebuilt < cacheMinTokens) continue;
       if (cur.cacheRead >= 0.2 * prevContext) continue;
-      const reason = explain(s, prev, cur, cacheTtlSeconds);
+      const reason = explain(s, prev, cur, ttlBefore(s, prev, cacheTtlSeconds));
       const [pi, , pw, pr] = priceFor(cur.model);
-      const usd = (Math.min(rebuilt, prevContext) * ((cur.cacheWrite ? pw : pi) - pr)) / 1e6;
+      const writeRate = !cur.cacheWrite ? pi : cur.cacheWrite1h > cur.cacheWrite / 2 ? cacheWrite1hPrice(cur.model) : pw;
+      const usd = (Math.min(rebuilt, prevContext) * (writeRate - pr)) / 1e6;
       const r = byReason.get(reason.code) || { breaks: [], usd: 0, tokens: 0 };
       r.breaks.push({ call: cur.i + 1, tokens: rebuilt, note: reason.note });
       r.usd += Math.max(0, usd);
@@ -66,11 +67,24 @@ export function detect(sessions, ctx) {
   return findings;
 }
 
+/**
+ * TTL of the cache the previous call was reading from: 1 hour if the most recent cache write at or
+ * before `prev` went to the 1-hour cache (Claude Code logs ephemeral_1h_input_tokens), else default.
+ */
+export function ttlBefore(s, prev, defaultSeconds = 300) {
+  for (let k = prev.i; k >= 0; k--) {
+    const c = s.calls[k];
+    if (!c || c.sidechain !== prev.sidechain || !c.cacheWrite) continue;
+    return c.cacheWrite1h > 0 ? 3600 : defaultSeconds;
+  }
+  return defaultSeconds;
+}
+
 export function explain(s, prev, cur, ttlSeconds = 300) {
   if (prev.model !== cur.model) return { code: 'model-switch', note: `${prev.model} → ${cur.model}` };
   const edited = s.tools.find((t) => t.kind === 'edit' && t.callIndex >= prev.i && t.callIndex < cur.i && isInstructionFile(t.target));
   if (edited) return { code: 'instructions-edited', note: shortPath(edited.target, s.cwd) };
   const gap = prev.ts && cur.ts ? (cur.ts - prev.ts) / 1000 : 0;
-  if (gap > ttlSeconds) return { code: 'expired', note: `idle ${Math.round(gap / 60)} min` };
+  if (gap > ttlSeconds) return { code: 'expired', note: `idle ${Math.round(gap / 60)} min, ${ttlSeconds >= 3600 ? '1h' : '5m'} cache` };
   return { code: 'prefix-changed', note: '' };
 }
