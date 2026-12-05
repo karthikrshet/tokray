@@ -50,6 +50,8 @@ export function parseClaudeRows(rows, { file = '', badLines = 0 } = {}) {
           input: u.input_tokens || 0,
           output: u.output_tokens || 0,
           cacheWrite: u.cache_creation_input_tokens || 0,
+          // Claude Code often writes to the 1-hour cache (billed at 2× input instead of 1.25×).
+          cacheWrite1h: u.cache_creation?.ephemeral_1h_input_tokens || 0,
           cacheRead: u.cache_read_input_tokens || 0,
           sidechain: Boolean(e.isSidechain),
         };
