@@ -22,12 +22,17 @@ export const c = {
 const ANSI = /\x1b\[[0-9;]*m/g;
 export const visibleLength = (s) => String(s ?? '').replace(ANSI, '').length;
 
-/** Compact token count: 950 → "950", 12_300 → "12.3k", 4_200_000 → "4.20M". */
+/**
+ * Compact token count: 950 → "950", 12_300 → "12.3k", 4_200_000 → "4.20M".
+ * Thresholds sit where rounding would print 1000 of a unit, so 999_950 is
+ * "1.00M", not "1000.0k".
+ */
 export function tokens(n) {
   const v = Number(n) || 0;
-  if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2) + 'B';
-  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-  if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + 'k';
+  const a = Math.abs(v);
+  if (a >= 999.995e6) return (v / 1e9).toFixed(2) + 'B';
+  if (a >= 999.95e3) return (v / 1e6).toFixed(2) + 'M';
+  if (a >= 999.5) return (v / 1e3).toFixed(1) + 'k';
   return String(Math.round(v));
 }
 
