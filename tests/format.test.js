@@ -10,6 +10,17 @@ test('tokens() formats compact counts', () => {
   assert.equal(tokens(undefined), '0');
 });
 
+test('tokens() moves to the next unit instead of printing 1000 of the current one', () => {
+  assert.equal(tokens(999), '999');
+  assert.equal(tokens(999.6), '1.0k');
+  assert.equal(tokens(999_949), '999.9k');
+  assert.equal(tokens(999_950), '1.00M');
+  assert.equal(tokens(999_999), '1.00M');
+  assert.equal(tokens(999_994_999), '999.99M');
+  assert.equal(tokens(999_995_000), '1.00B');
+  assert.equal(tokens(-999_950), '-1.00M');
+});
+
 test('percent() handles non-finite input', () => {
   assert.equal(percent(0.384), '38%');
   assert.equal(percent(0.384, 1), '38.4%');
