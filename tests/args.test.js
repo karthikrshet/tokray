@@ -36,3 +36,12 @@ test('parseSince accepts dates and rejects junk', () => {
   assert.equal(parseSince('2026-11-01'), Date.parse('2026-11-01'));
   assert.throws(() => parseSince('yesterday-ish'), /Invalid --since/);
 });
+
+test('parseSince asks for a unit on a bare number instead of reading it as a year', () => {
+  // Date.parse('7') is 2001-07-01, so `--since 7` used to scan everything since 2001.
+  for (const s of ['7', '30', '90']) {
+    assert.throws(() => parseSince(s), new RegExp(`Add a unit, like ${s}d`));
+  }
+  // A four-digit year is still a date.
+  assert.equal(parseSince('2026'), Date.parse('2026'));
+});

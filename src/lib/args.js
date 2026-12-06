@@ -50,6 +50,11 @@ export function parseSince(s, now = Date.now()) {
     const unit = { h: 3600e3, d: 86400e3, w: 604800e3, m: 30 * 86400e3 }[m[2]];
     return now - Number(m[1]) * unit;
   }
+  // Date.parse reads a short bare number as a year ("7" is 2001-07-01), which
+  // would silently widen the window to decades. Ask for the unit instead.
+  if (/^\d{1,3}$/.test(String(s))) {
+    throw new Error(`Invalid --since value "${s}". Add a unit, like ${s}d for ${s} days or ${s}h for ${s} hours.`);
+  }
   const t = Date.parse(s);
   if (Number.isNaN(t)) throw new Error(`Invalid --since value "${s}". Use 7d, 12h, 2w, 3m, all, or a date like 2026-11-01.`);
   return t;
