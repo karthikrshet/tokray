@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildFixtures } from './fixtures/build.js';
-import { statusLine, installStatusLine, STATUSLINE_COMMAND } from '../src/statusline.js';
+import { statusLine, installStatusLine, copyProgram, STATUSLINE_COMMAND } from '../src/statusline.js';
 
 const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'tokray.js');
 let fx;
@@ -93,4 +93,26 @@ test('statusLine is fast enough to run on every refresh', () => {
   for (let i = 0; i < 20; i++) statusLine({ transcript_path: main });
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 20;
   assert.ok(ms < 100, `${ms.toFixed(1)}ms per refresh`);
+});
+
+test('the status line runs a local copy and never fetches a package', () => {
+  assert.doesNotMatch(STATUSLINE_COMMAND, /npx|npm/);
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-sl-copy-'));
+  copyProgram(path.join(home, '.tokray', 'cli'));
+  const r = spawnSync('sh', ['-c', STATUSLINE_COMMAND], {
+    env: { PATH: process.env.PATH, HOME: home },
+    input: JSON.stringify({ transcript_path: main }),
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\S/);
+});
+
+test('installing again replaces the old npx command without --force', () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'tokray-sl-old-'));
+  const file = path.join(cwd, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, JSON.stringify({ statusLine: { type: 'command', command: 'npx -y tokray statusline' } }));
+  assert.equal(installStatusLine({ cwd }).changed, true);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).statusLine.command, STATUSLINE_COMMAND);
 });

@@ -69,8 +69,8 @@ test('wrapped card is valid-looking SVG with escaped text', () => {
 test('headline and share text adapt to the result', () => {
   assert.match(headline(report), /% of my AI agent spend was waste/);
   assert.equal(headline(analyze([])), 'No agent sessions found yet');
-  assert.match(shareText(report, { money }), /npx tokray/);
-  assert.match(shareText(analyze([]), { money }), /npx tokray/);
+  assert.match(shareText(report, { money }), /npx github:karthikrshet\/tokray/);
+  assert.match(shareText(analyze([]), { money }), /tokray/);
 });
 
 test('date helpers', () => {
