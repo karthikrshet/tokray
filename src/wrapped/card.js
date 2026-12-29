@@ -68,7 +68,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvet
 <rect x="60" y="272" width="${pctWidth}" height="16" rx="8" fill="url(#accent)"/>
 <text x="60" y="334" class="leak">${xml(leak)}</text>
 ${tileSvg}
-${icon('terminal', 60, 554, 24, '#ea580c')}<text x="94" y="574" class="foot">X-ray your own agents:</text><text x="342" y="574" class="cmd">npx tokray</text>
+${icon('terminal', 60, 554, 24, '#ea580c')}<text x="94" y="574" class="foot">X-ray your own agents:</text><text x="342" y="574" class="cmd">npx github:karthikrshet/tokray</text>
 <text x="1140" y="574" text-anchor="end" class="foot">${xml(handle)}</text>
 ${money.share ? '' : '<text x="1140" y="608" text-anchor="end" class="note">*at API list prices</text>'}
 </svg>
@@ -77,8 +77,8 @@ ${money.share ? '' : '<text x="1140" y="608" text-anchor="end" class="note">*at 
 
 export function shareText(report, { money } = {}) {
   const t = report.totals;
-  if (!t.calls) return 'Just ran npx tokray on my AI coding agents. Try it on yours.';
+  if (!t.calls) return 'Just ran tokray on my AI coding agents. Try it on yours.';
   const leak = report.topLeak ? ` Biggest leak: ${report.topLeak.title.toLowerCase()}.` : '';
   const spend = money.share ? `${t.calls.toLocaleString('en-US')} calls` : `${money.fmt(t.usd)} spent at API prices`;
-  return `🩻 I X-rayed my AI coding agents: ${spend}, ${percent(report.waste.pct)} wasted (grade ${report.waste.grade}).${leak}\n\nCheck yours: npx tokray`;
+  return `🩻 I X-rayed my AI coding agents: ${spend}, ${percent(report.waste.pct)} wasted (grade ${report.waste.grade}).${leak}\n\nCheck yours: npx github:karthikrshet/tokray`;
 }

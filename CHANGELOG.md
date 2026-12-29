@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semver](https://semver.org).
 
+## [Unreleased]
+
+### Security
+
+- `statusline --install` wrote `npx -y tokray statusline` into the settings of Claude Code. tokray is not on
+  npm, so anybody could have published a package with that name, and it would have run on every computer with
+  this status line. It now runs a local copy in `~/.tokray/cli` and never fetches anything.
+  **If you installed the status line before, run `npx github:karthikrshet/tokray statusline --install` once.**
+
+### Fixed
+
+- Every command in the docs runs from GitHub. `npx tokray` did not work.
+
 ## [0.2.1] - 2026-12-05
 
 ### Fixed

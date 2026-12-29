@@ -31,7 +31,7 @@ tokray reports two kinds of numbers. They deserve different amounts of trust.
 2. Run:
 
    ```bash
-   npx tokray scan --agent claude --since 2026-11-23 --json > tokray.json
+   npx github:karthikrshet/tokray scan --agent claude --since 2026-11-23 --json > tokray.json
    node -e "const r=require('./tokray.json').totals; console.log({input:r.input, output:r.output, cacheWrite:r.cacheWrite, cacheRead:r.cacheRead, usd:r.usd.toFixed(2)})"
    ```
 

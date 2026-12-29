@@ -70,7 +70,7 @@ test('wrapped writes an svg card', () => {
   const r = run(['wrapped', '--out', out, '--handle', '@karthik', ...dirs()]);
   assert.equal(r.code, 0);
   assert.match(fs.readFileSync(out, 'utf8'), /^<svg/);
-  assert.match(r.out, /npx tokray/);
+  assert.match(r.out, /npx github:karthikrshet\/tokray/);
 });
 
 test('fix is a dry run until --apply', () => {

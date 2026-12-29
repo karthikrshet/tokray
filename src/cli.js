@@ -27,7 +27,7 @@ const PKG = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(impo
 export const HELP = `${c.bold('🩻 tokray')} ${PKG.version} — X-ray your AI coding agent token spend
 
 ${c.bold('Usage')}
-  npx tokray [command] [options]
+  tokray [command] [options]
 
 ${c.bold('Commands')}
   scan           Find wasted tokens and how to fix them (default)
@@ -225,7 +225,7 @@ function statusline(args) {
       log.err(`${r.file}: ${r.error}`);
       return 1;
     }
-    if (!r.changed) log.info(`Already installed in ${r.file}`);
+    if (!r.changed) log.info(`Already installed in ${r.file}, and updated to this version`);
     else log.ok(`Status line installed in ${r.file}${r.backup ? ` (backup: ${r.backup})` : ''}`);
     console.log(c.dim('  Restart Claude Code to see it. Remove the "statusLine" entry to turn it off.'));
     return 0;
@@ -239,7 +239,7 @@ function statusline(args) {
     }
   } else {
     console.log('tokray statusline reads the JSON Claude Code sends to status-line commands.');
-    console.log('Set it up with: npx tokray statusline --install   (add --global for all projects)');
+    console.log('Set it up with: npx github:karthikrshet/tokray statusline --install   (add --global for all projects)');
     return 0;
   }
   const money = resolvePlan(args) === 'subscription' ? { fmt: () => '' } : makeMoney({ currency: args.currency, rate: args.rate });

@@ -3,6 +3,7 @@
 //   🩻 $1.24 · ctx 84k · cache 91% · ⚠ 2 leaks $0.31 · cache miss: idle 9 min
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseClaudeFile } from './parsers/claude.js';
 import { runDetectors } from './detectors/index.js';
 import { explain, ttlBefore } from './detectors/cache-breaks.js';
@@ -58,7 +59,26 @@ function latestAlert(s, main) {
   return '';
 }
 
-export const STATUSLINE_COMMAND = 'npx -y tokray statusline';
+/**
+ * The status line runs all the time and without a question, so it must not fetch anything. It uses a
+ * copy of tokray in the home folder. bash, zsh and PowerShell all know $HOME.
+ */
+export const STATUSLINE_COMMAND = 'node "$HOME/.tokray/cli/bin/tokray.js" statusline';
+
+/** Up to 0.2.1, npx fetched a package that did not exist on npm. Anybody could have published one. */
+const UNSAFE_COMMANDS = ['npx -y tokray statusline', 'npx tokray statusline'];
+
+const PROGRAM = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Copies this version of tokray to the place that STATUSLINE_COMMAND starts. */
+export function copyProgram(target = path.join(homeDir(), '.tokray', 'cli')) {
+  if (path.resolve(target) === path.resolve(PROGRAM)) return target;
+  fs.rmSync(target, { recursive: true, force: true });
+  for (const part of ['bin', 'src', 'package.json']) {
+    fs.cpSync(path.join(PROGRAM, part), path.join(target, part), { recursive: true });
+  }
+  return target;
+}
 
 /** Add tokray as the Claude Code status line (project or user settings), with a backup. */
 export function installStatusLine({ global = false, cwd = process.cwd(), force = false, command = STATUSLINE_COMMAND } = {}) {
@@ -73,8 +93,9 @@ export function installStatusLine({ global = false, cwd = process.cwd(), force =
     }
   }
   const existing = settings.statusLine?.command;
+  if (existing && existing !== command && !UNSAFE_COMMANDS.includes(existing) && !force) return { ok: false, file, error: `a status line is already set ("${existing}"). Re-run with --force to replace it` };
+  copyProgram();
   if (existing === command) return { ok: true, file, changed: false };
-  if (existing && !force) return { ok: false, file, error: `a status line is already set ("${existing}"). Re-run with --force to replace it` };
   settings.statusLine = { type: 'command', command, padding: 0 };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let backup = null;

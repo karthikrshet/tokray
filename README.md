@@ -14,8 +14,10 @@
 [![Built with Saarthi](https://img.shields.io/badge/built%20with-Saarthi-f97316)](https://github.com/karthikrshet/saarthi)
 
 ```bash
-npx tokray
+npx github:karthikrshet/tokray
 ```
+
+It runs straight from GitHub. tokray is not on npm yet, so do not run `npx tokray` without the `github:` part.
 
 One command. No signup, no API key, no proxy. It reads the session logs your agents already keep
 on your machine and tells you what you wasted.
@@ -40,12 +42,12 @@ dashboards tell you **how much** you spent. tokray tells you **why**, and what t
 ## Quick start
 
 ```bash
-npx tokray                 # last 30 days, every supported agent
-npx tokray --since 7d      # just this week
-npx tokray dashboard       # clean offline HTML report → tokray-dashboard.html
-npx tokray fix             # what to change (add --apply for the safe automatic fixes)
-npx tokray statusline --install   # live cost + leak warnings inside Claude Code
-npx tokray wrapped         # shareable card → tokray-wrapped.svg
+npx github:karthikrshet/tokray                 # last 30 days, every supported agent
+npx github:karthikrshet/tokray --since 7d      # just this week
+npx github:karthikrshet/tokray dashboard       # clean offline HTML report → tokray-dashboard.html
+npx github:karthikrshet/tokray fix             # what to change (add --apply for the safe automatic fixes)
+npx github:karthikrshet/tokray statusline --install   # live cost + leak warnings inside Claude Code
+npx github:karthikrshet/tokray wrapped         # shareable card → tokray-wrapped.svg
 ```
 
 No agent history yet? See every report on sample data:
@@ -68,7 +70,7 @@ so you can email it or attach it to an issue.
 
 <img src="assets/demo-dashboard.gif" width="800" alt="Dashboard walkthrough: savings banner, weekly trend chart, clicking a leak to filter findings, expanding evidence, filtering by severity, searching, and clicking a session to drill in" />
 
-React is only a build-time dependency: the UI is pre-bundled into the package, so `npx tokray`
+React is only a build-time dependency: the UI is pre-bundled into the package, so `npx github:karthikrshet/tokray`
 still installs **zero** runtime dependencies.
 
 ## Live status line (Claude Code)
@@ -80,12 +82,14 @@ See cost and leaks while you work, not a week later:
 ```
 
 ```bash
-npx tokray statusline --install          # this project (.claude/settings.json)
-npx tokray statusline --install --global # every project (~/.claude/settings.json)
+npx github:karthikrshet/tokray statusline --install          # this project (.claude/settings.json)
+npx github:karthikrshet/tokray statusline --install --global # every project (~/.claude/settings.json)
 ```
 
 It warns on the latest call: a cache miss and why, three failures in a row, or a huge tool output.
 It never replaces an existing status line unless you pass `--force`, and it backs up your settings first.
+The status line runs a copy in `~/.tokray/cli`, so it is fast and never downloads anything. Run the command
+again to update it.
 
 ## Did the fixes work? Before/after savings
 
@@ -95,7 +99,7 @@ It never replaces an existing status line unless you pass `--force`, and it back
   ▼ Since Nov 24 (tokray fix --apply): waste 81% → 22%, saved ≈$0.30
 ```
 
-Changed something by hand, like trimming `CLAUDE.md`? Mark it: `npx tokray mark "trimmed CLAUDE.md"`.
+Changed something by hand, like trimming `CLAUDE.md`? Mark it: `npx github:karthikrshet/tokray mark "trimmed CLAUDE.md"`.
 Only a timestamp and your note are stored (`~/.tokray/state.json`). Every report also shows a
 **weekly trend**, so you can watch waste go down.
 
@@ -202,7 +206,7 @@ jobs:
 The job summary shows a per-file table and what the change costs per developer per month. Locally:
 
 ```bash
-npx tokray ci --base origin/main --max-increase 10%
+npx github:karthikrshet/tokray ci --base origin/main --max-increase 10%
 ```
 
 ## Privacy
@@ -220,9 +224,6 @@ These guarantees are enforced by tests that run on every commit ([tests/trust.te
   `tls`, `dns`, `fetch`, WebSocket). Any attempt to connect fails the build.
 - **No runtime dependencies, proven.** The build fails if `package.json` gains a dependency or any
   shipped file imports something other than a `node:` built-in or a local file.
-- **Signed releases.** npm packages are published from GitHub Actions with
-  [provenance](https://docs.npmjs.com/generating-provenance-statements), linking each version to the
-  exact commit and workflow that built it. Check with `npm audit signatures`.
 - **Scanned.** CodeQL on every PR and an OpenSSF Scorecard for the repository's security practices.
 - **Small enough to read.** The whole CLI is ~2,000 lines of plain JavaScript in `src/`.
 
@@ -238,7 +239,7 @@ Override any price with a JSON file:
 
 ```bash
 echo '{"opus": [5, 25, 6.25, 0.5]}' > prices.json
-TOKRAY_PRICES=prices.json npx tokray
+TOKRAY_PRICES=prices.json npx github:karthikrshet/tokray
 ```
 
 Tool-result sizes are estimated at ~4 characters per token. Claude Code writes one log line per
@@ -271,7 +272,7 @@ re-sent on every following call until the conversation is compacted. A 40k-token
 50-call session is paid for 50 times (mostly at the cheaper cache-read price).
 
 **Does it work with a Claude or ChatGPT subscription?** Yes. You don't pay per token, but waste still
-burns through your usage limits. Run `npx tokray --plan subscription` and every amount is shown as a
+burns through your usage limits. Run `npx github:karthikrshet/tokray --plan subscription` and every amount is shown as a
 share of your usage ("14% of usage") instead of API-price dollars. tokray suggests this when it sees a
 claude.ai login.
 

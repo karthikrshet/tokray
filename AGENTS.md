@@ -5,4 +5,4 @@
 - Every behaviour change needs a test in `tests/`. Run `npm run check` before finishing.
 - Never add network calls. Never commit real transcripts; extend `tests/fixtures/build.js`.
 - Detector formulas are documented in `docs/detectors.md`; keep them in sync.
-- Keep this file short: it is loaded on every agent call (`npx tokray ci` checks it).
+- Keep this file short: it is loaded on every agent call (`npx github:karthikrshet/tokray ci` checks it).
