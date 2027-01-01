@@ -18,11 +18,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           # The prebuilt dashboard bundle is third-party React code; scan our sources instead.
           config: |
             paths-ignore:
               - src/dashboard/assets
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
